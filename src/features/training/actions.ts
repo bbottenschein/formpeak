@@ -102,6 +102,8 @@ export async function finishRoutine(key: string, payload: FinishPayload): Promis
       gym_focus: routine.sessionType === "gym" ? "full" : null,
       planned_by: "rules",
       rationale: key,
+      // Inhalte der Routine (z. B. „sprint“ für die Sprint-Dosis).
+      focus: routine.focus,
     })
     .select(SESSION_COLUMNS)
     .single();

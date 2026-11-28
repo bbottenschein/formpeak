@@ -122,3 +122,23 @@ Umsetzung von `docs/MASSNAHMEN.md` 0, 2.1, 1.1 und 4.2.
 - **Check-in in 5 Tipps** ohne Zusammenfassung; Ruhepuls nur, wenn schon einmal gemessen.
   **Abend-Check-in und seine Erinnerung entfallen** (Daten bleiben in der Datenbank).
 - „Feedback fehlt“ nicht mehr in Limette (Limette nur für Aktionen).
+
+## Steuern in beide Richtungen, Sprint-Dosis, Freigabe (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` 1.2–1.5 und S1.
+
+- **Mehr Reiz:** Nach dem Check-in macht die App die erste Haupteinheit des Tages fordernder
+  (Dauer +15 %, Ziel-RPE +1 bis höchstens 8, ein Satz mehr), wenn die Ampel grün ist, die
+  Readiness mindestens 80 beträgt, kein Schmerz vorliegt und die Woche mit dem Plan unter dem
+  Korridor endet. Immer im Tagesrahmen und nur, wenn die Woche danach im Korridor bleibt
+  (`raiseToday` in `src/core/load/daily-adjust.ts`). Markiert als `adjustment = 'raise'`
+  (Migration `20261209000000_steer_both_ways.sql`), sichtbar als „Heute mehr“ mit Begründung.
+- **Freigabe heute** (Volle Freigabe · Volle Freigabe + · Angepasst · Recovery) in Home und
+  Heute, Begründung im Info (`releaseToday`).
+- **Sprint-Dosis:** zwei Läufe nahe der Höchstgeschwindigkeit pro Woche; ein Spiel ab 45
+  Minuten zählt als einer (`sprintDose`). Anzeige im Kalender, kurze Einheit in Heute, wenn etwas
+  fehlt und der Tag passt; der KI-Wochenplan plant fehlende Sprintblöcke ein.
+- Der KI-Wochenplan bekommt die Korridor-Prognose ohne Plan und nutzt den Rahmen bei
+  Unterlast bewusst aus.
+- **Bilanz:** Erhöhungen werden getrennt von Bremsungen gezählt, dazu Wochen mit Sprint-Dosis.
+- „AU“ heißt in der Oberfläche jetzt „Load-Punkte“ (Anstrengung 0–10 × Minuten).

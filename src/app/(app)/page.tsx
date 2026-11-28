@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { addDays, loadZone, mondayOf, weekdayOf } from "@/core/load";
+import { addDays, loadZone, mondayOf, releaseToday, weekdayOf, type AdjustReason } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
 import { ReadinessRing } from "@/features/overview/readiness-ring";
 import { LoadTrend, ReadinessTrend } from "@/features/overview/trend-charts";
@@ -9,6 +9,7 @@ import { ReviewCard } from "@/features/review/review-card";
 import { computeTodayWithTrend } from "@/features/today/metrics";
 import { Info } from "@/features/ui/info";
 import { LoadCorridor } from "@/features/ui/load-corridor";
+import { ReleaseLine } from "@/features/ui/release-line";
 import { PainList } from "@/features/today/pain-list";
 import { getWeek } from "@/features/week/queries";
 import { formatLongDate, userToday } from "@/lib/date";
@@ -40,6 +41,10 @@ export default async function HomePage() {
     (s) => (s.planned_by === "ai" || s.planned_by === "rules") && s.adjusted_on === today && s.adjustment,
   );
   const scorePoints = trend.filter((p) => p.score != null).length;
+  const todayAdjustments = (week.days.find((d) => d.date === today)?.sessions ?? [])
+    .filter((s) => s.adjusted_on === today && s.adjustment)
+    .map((s) => s.adjustment as AdjustReason);
+  const release = releaseToday(metrics.light, Boolean(perf), todayAdjustments);
 
   return (
     <section className="flex flex-col gap-6">
@@ -58,11 +63,15 @@ export default async function HomePage() {
 
       <div className="card flex flex-col items-center gap-3">
         {perf ? (
-          <Link href="/score" className="flex flex-col items-center gap-2" aria-label={t("home.tapForDetails")}>
-            <ReadinessRing value={perf.score} light={metrics.light} label={t("home.scoreLabel")} emptyLabel="" />
-            <p className="font-display text-2xl font-semibold">{t(`home.mood.${perf.mood}`)}</p>
-            <span className="text-sm text-muted">{t("home.details")} →</span>
-          </Link>
+          <>
+            <Link href="/score" aria-label={t("home.tapForDetails")}>
+              <ReadinessRing value={perf.score} light={metrics.light} label={t("home.scoreLabel")} emptyLabel="" />
+            </Link>
+            <ReleaseLine release={release} t={t} size="lg" />
+            <Link href="/score" className="text-sm text-muted">
+              {t(`home.mood.${perf.mood}`)} · {t("home.details")} →
+            </Link>
+          </>
         ) : (
           <>
             <ReadinessRing value={null} light="grey" label={t("home.scoreLabel")} emptyLabel={t("home.noCheckin")} />

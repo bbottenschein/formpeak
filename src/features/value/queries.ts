@@ -28,7 +28,8 @@ export async function getBalance(supabase: Supabase, userId: string, from: IsoDa
       sessions: rows.map((r) => ({
         ...toCoreSession(r),
         suggested: r.planned_by === "ai" || r.planned_by === "rules",
-        adjusted: r.adjustment != null,
+        adjusted: r.adjustment != null && r.adjustment !== "raise",
+        raised: r.adjustment === "raise",
       })),
       checkinDates: (checkins ?? []).map((c) => c.date),
       painDates: (pains ?? []).map((p) => p.date),

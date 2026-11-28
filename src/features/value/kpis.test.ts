@@ -129,3 +129,21 @@ describe("valueBalance", () => {
     expect(b.done).toBe(8);
   });
 });
+
+describe("valueBalance – Steuern nach oben und Sprint-Dosis", () => {
+  it("zählt Erhöhungen getrennt von Bremsungen und Wochen mit Sprint-Dosis", () => {
+    const first = "2026-10-05";
+    const mondays = ["2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09"];
+    const sessions = mondays.flatMap((m) => week(m));
+    // Woche ab 09.11.: zusätzlicher Sprintblock → Spiel + Sprint = 2
+    sessions.push(s("2026-11-10", { type: "run_intervals", focus: ["sprint"], durationMin: 12 }));
+    sessions.push(s("2026-11-04", { raised: true }));
+    const b = valueBalance(
+      { sessions, checkinDates: [], painDates: [], tests: [], bests: 0, firstDataDate: first, lowerIsBetter: () => false },
+      "2026-11-01",
+      "2026-11-16",
+      "2026-11-16",
+    );
+    expect(b).toMatchObject({ raises: 1, brakes: 0, sprintWeeks: 1, completedWeeks: 3 });
+  });
+});

@@ -5,9 +5,11 @@ import {
   matchdayLabel,
   plannedLoad,
   sessionHints,
+  sprintDose,
   weekCorridor,
   weekHints,
   weeklyLoad,
+  type SprintDose,
   type WeekCorridor,
   type DailyMetrics,
   type SessionHint,
@@ -39,6 +41,8 @@ export interface WeekData {
   load: { planned: number; reference: number };
   /** Wo die Woche mit dem Plan im Load-Korridor endet (docs/MASSNAHMEN.md 1.1). */
   corridor: WeekCorridor;
+  /** Läufe nahe Höchstgeschwindigkeit in dieser Woche (docs/MASSNAHMEN.md S1). */
+  sprint: SprintDose;
   hasSeries: boolean;
 }
 
@@ -110,6 +114,7 @@ export async function getWeek(
     // Die Wochenlast steht als Load-Korridor da; der 15-%-Hinweis bleibt Regel der Planung.
     hints: weekHints(monday, core, today).filter((h) => h.code !== "weekly_load_increase"),
     corridor: weekCorridor(monday, core, today, first),
+    sprint: sprintDose(monday, core, today),
     plannedLoad: weekSessions
       .filter((s) => s.status !== "cancelled")
       .reduce((sum, s) => sum + plannedLoad(s), 0),

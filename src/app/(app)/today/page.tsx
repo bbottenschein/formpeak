@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { corridorHint, matchdayContext, mondayOf, offseasonWeek } from "@/core/load";
+import { corridorHint, matchdayContext, mondayOf, offseasonWeek, releaseToday, type AdjustReason } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
 import { getCheckinStatus } from "@/features/checkin/queries";
 import { getGoal, getGoalWithTests } from "@/features/goals/queries";
@@ -16,6 +16,8 @@ import { computeMetricsFor } from "@/features/today/metrics";
 import { suggestRoutine } from "@/features/today/routines";
 import { dayContent } from "@/features/today/day-content";
 import { DayContentCard } from "@/features/today/day-content-card";
+import { ROUTINES } from "@/features/today/routines";
+import { ReleaseLine } from "@/features/ui/release-line";
 import { pickTip, type Tip } from "@/features/today/tip";
 import { getWeek } from "@/features/week/queries";
 import { formatLongDate, userToday, zonedParts } from "@/lib/date";
@@ -100,6 +102,28 @@ export default async function TodayPage() {
     now: nowTime,
     restPhase,
   });
+  // Freigabe heute aus Ampel und Anpassungen (docs/MASSNAHMEN.md 1.5).
+  const release = releaseToday(
+    metrics.light,
+    status.morning,
+    dayRows.filter((s) => s.adjusted_on === today && s.adjustment).map((s) => s.adjustment as AdjustReason),
+  );
+  // Sprint-Dosis (S1): fehlt diese Woche ein Sprintreiz und passt heute (grün, schmerzfrei, nicht
+  // rund ums Spiel, kein Fußball heute, keine Sprint-Einheit im Plan), kommt eine kurze Einheit dazu.
+  const sprintToday =
+    planned &&
+    week.sprint.missing > 0 &&
+    metrics.light === "green" &&
+    metrics.painSpots.every((p) => p.level === "note") &&
+    !restPhase &&
+    md.daysToNext !== 0 &&
+    md.daysToNext !== 1 &&
+    md.daysSinceLast !== 0 &&
+    md.daysSinceLast !== 1 &&
+    !todaySessions.some((s) => s.is_fixture) &&
+    !planToday.some((s) => s.focus?.includes("sprint"))
+      ? ROUTINES.sprint_dose
+      : null;
   const tip = pickTip({
     metrics,
     // Heutiges Feedback steht schon direkt unter „Dein Tag“ – der Tipp nennt nur ältere.
@@ -114,6 +138,7 @@ export default async function TodayPage() {
       <div>
         <p className="eyebrow">{formatLongDate(today)}</p>
         <h1 className="text-4xl font-bold">{t("today2.title")}</h1>
+        {status.morning && <ReleaseLine release={release} t={t} />}
       </div>
 
       {!status.morning && (
@@ -166,6 +191,24 @@ export default async function TodayPage() {
               </Info>
             </div>
           ))}
+        </div>
+      )}
+
+      {sprintToday && (
+        <div className="card flex flex-col gap-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-col gap-1">
+              <span className="eyebrow text-xs">{t("sprint.cardTitle")} · {t("sprint.value", { count: week.sprint.count, target: week.sprint.target })}</span>
+              <p className="text-sm">{t("sprint.missingTip")}</p>
+            </div>
+            <Info title={t("sprint.title")}>
+              <p>{t("sprint.info")}</p>
+              <p>{t("sprint.cardWhy")}</p>
+            </Info>
+          </div>
+          <Link href={`/today/routine/${sprintToday.key}`} className="btn-secondary text-center">
+            {t("training.start")} · {t("today2.minutes", { value: sprintToday.minutes })}
+          </Link>
         </div>
       )}
 

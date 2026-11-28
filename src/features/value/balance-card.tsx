@@ -21,6 +21,8 @@ export function BalanceCard({ balance: b, t }: { balance: ValueBalance; t: Trans
       items: [
         b.weeks > 0 ? t("balance.corridor", { in: b.weeksInCorridor, weeks: b.weeks }) : t("balance.corridorCalibrating"),
         t("balance.brakes", { count: b.brakes }),
+        ...(b.raises > 0 ? [t("balance.raises", { count: b.raises })] : []),
+        ...(b.completedWeeks > 0 ? [t("balance.sprintWeeks", { count: b.sprintWeeks, weeks: b.completedWeeks })] : []),
         b.painDays > 0 ? t("balance.painDays", { count: b.painDays }) : t("balance.noPain"),
       ],
     },

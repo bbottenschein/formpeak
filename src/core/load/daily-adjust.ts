@@ -8,13 +8,14 @@ import type { PainSpotStatus } from "./pain";
  * Die KI entscheidet hier nichts – sie formuliert höchstens Übungen um (Schmerzregion aussparen).
  */
 
-export type AdjustReason = "light_red" | "light_yellow" | "pain" | "rules";
+export type AdjustReason = "light_red" | "light_yellow" | "pain" | "rules" | "raise";
 
 export type AdjustAction =
   | { action: "keep" }
   | { action: "shorten"; durationMin: number; targetRpe: number; setFactor: number }
   | { action: "swap"; to: "recovery" | "mobility"; durationMin: number; targetRpe: number }
-  | { action: "remove" };
+  | { action: "remove" }
+  | { action: "raise"; durationMin: number; targetRpe: number; setFactor: number };
 
 export interface UnitAdjustment {
   id: string;
@@ -104,3 +105,63 @@ export function reducePrescription(text: string, factor: number): string {
   return text.replace(/^(\d+)(\s*[×x]\s*)/, (_, n: string, sep: string) => `${Math.max(1, Math.round(Number(n) * factor))}${sep}`);
 }
 
+
+/**
+ * Mehr Sätze bei erhöhter Einheit: „3 × 5, 60 kg“ mit Faktor 1,25 → „4 × 5, 60 kg“ (höchstens +1 Satz).
+ * Vorgaben ohne Satzangabe bleiben unverändert.
+ */
+export function increasePrescription(text: string, factor: number): string {
+  if (factor <= 1) return text;
+  return text.replace(/^(\d+)(\s*[×x]\s*)/, (_, n: string, sep: string) => {
+    const sets = Number(n);
+    return `${Math.min(sets + 1, Math.max(sets, Math.round(sets * factor)))}${sep}`;
+  });
+}
+
+export interface RaiseInput {
+  light: "green" | "yellow" | "red" | "grey";
+  readiness: number | null;
+  /** Irgendeine aktive Schmerzstelle (nicht nur Notiz). */
+  hasPain: boolean;
+  /** Off-Season „Erholen“. */
+  restPhase: boolean;
+  /** ACWR am Sonntag mit dem aktuellen Plan … */
+  projectedAcwr: number | null;
+  /** … und mit zusätzlicher Last (Load-Punkte) heute. */
+  projectedWith: (extraLoad: number) => number | null;
+}
+
+/**
+ * Steuern nach oben (docs/MASSNAHMEN.md 1.2): Ist die Woche mit dem Plan unter dem Korridor und
+ * zeigt der Check-in volle Bereitschaft, wird die erste Haupteinheit von heute etwas fordernder
+ * (Dauer +15 %, Ziel-RPE +1, ein Satz mehr) – innerhalb des Tagesrahmens und nur, wenn die Woche
+ * danach den Korridor nicht nach oben verlässt. Liefert höchstens eine Anpassung.
+ */
+export function raiseToday(
+  units: TodayUnit[],
+  allowance: DayAllowance,
+  input: RaiseInput,
+  config: LoadConfig = LOAD_CONFIG,
+): UnitAdjustment | null {
+  const s = config.steer;
+  if (input.light !== "green" || input.hasPain || input.restPhase || !allowance.main) return null;
+  if (input.readiness == null || input.readiness < s.raiseMinReadiness) return null;
+  if (input.projectedAcwr == null || input.projectedAcwr >= config.acwr.underload) return null;
+
+  const unit = units.find((u) => isMainUnit(u, config) && allowance.kinds.includes(u.kind) && (!u.lowerBody || allowance.lowerBody));
+  if (!unit) return null;
+  const maxRpe = Math.min(allowance.maxRpe, s.raiseMaxRpe);
+  const durationMin = Math.min(allowance.maxMinutes, Math.round((unit.durationMin * s.raiseDurationFactor) / 5) * 5);
+  const targetRpe = Math.min(maxRpe, unit.targetRpe + s.raiseRpeStep);
+  if (durationMin <= unit.durationMin && targetRpe <= unit.targetRpe) return null;
+
+  const extra = durationMin * Math.max(targetRpe, unit.targetRpe) - unit.durationMin * unit.targetRpe;
+  const after = input.projectedWith(extra);
+  if (after == null || after > config.acwr.green) return null;
+  return {
+    id: unit.id,
+    change: { action: "raise", durationMin: Math.max(durationMin, unit.durationMin), targetRpe: Math.max(targetRpe, unit.targetRpe), setFactor: s.raiseSetFactor },
+    spare: false,
+    reason: "raise",
+  };
+}

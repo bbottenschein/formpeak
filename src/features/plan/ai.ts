@@ -77,6 +77,8 @@ Trainingswissenschaftliche Grundsätze (halte dich daran, erfinde keine Studien;
 - Prävention: Nordic Hamstring Curls (z. B. 2–3 × 5–8) und Copenhagen Plank 1–2 × pro Woche, gerne am Ende einer Kraft-Einheit.
 - Reihenfolge innerhalb einer Einheit: Aufwärmen → Sprint/Sprung → Kraft → Ausdauer bzw. Prävention.
 - Progression: von Woche zu Woche nur moderat steigern (Wiederholungen, Gewicht oder Umfang – nicht alles gleichzeitig).
+- Load-Korridor ("load_korridor"): Ziel ist, dass die Woche im Korridor endet. "ohne_plan" zeigt, wo sie nur mit den festen Terminen endet. Bei "below" nutze den Rahmen bewusst aus (Umfang und Intensität eher an der Obergrenze, innerhalb des Budgets) – die App soll gezielt Reize setzen, nicht nur bremsen. Bei "above"/"spike" plane nur leichte Einheiten.
+- Sprint-Dosis ("sprint_dosis"): Pro Woche "ziel" Läufe nahe der Höchstgeschwindigkeit. Spiele zählen mit ("durch_spiele"). Fehlt etwas ("fehlt" > 0), plane so viele kurze Sprintblöcke (z. B. 4 × 20 m fliegend, volle Pause) mit "sprint" im Feld "focus" – nicht an MD+1 und nicht am Tag vor dem Spiel, gerne am Anfang einer Einheit.
 - Gym-Gewichte aus "gym_verlauf" ableiten (2,5–5 % mehr, wenn die letzte Einheit sauber war); ohne Verlauf "RIR 2" (zwei Wiederholungen Reserve) statt kg angeben.
 
 Off-Season ("off_season" ist gesetzt):

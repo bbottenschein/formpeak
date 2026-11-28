@@ -3,15 +3,20 @@ import {
   addDays,
   adjustToday,
   dayAllowances,
+  increasePrescription,
   mondayOf,
   offseasonWeek,
+  projectedAcwr,
+  raiseToday,
   reducePrescription,
+  type Session,
   type DailyMetrics,
   type TodayUnit,
 } from "@/core/load";
 import type { GoalData } from "@/features/goals/queries";
 import { getOffseason } from "@/features/offseason/queries";
 import { isOpenSuggestion, loadSessions, toCoreSession } from "@/features/sessions/data";
+import { firstDataDate } from "@/features/today/metrics";
 import { hasAnthropicKey } from "@/lib/env.server";
 import type { Translate } from "@/lib/i18n/translate";
 import type { createClient } from "@/lib/supabase/server";
@@ -43,7 +48,8 @@ export async function adjustTodayPlan(input: {
   const frame = off?.frame ?? goal.frame;
   if (!frame) return [];
   const monday = mondayOf(today);
-  const rows = await loadSessions(supabase, userId, addDays(monday, -7), addDays(monday, 13));
+  // 28 Tage davor für den Load-Korridor (Steuern nach oben), eine Woche danach für MD−n.
+  const rows = await loadSessions(supabase, userId, addDays(monday, -28), addDays(monday, 13));
   const isOwnPlan = (r: (typeof rows)[number]) =>
     isOpenSuggestion(r) && r.date === today;
   const todays = rows.filter(isOwnPlan);
@@ -77,8 +83,53 @@ export async function adjustTodayPlan(input: {
   }));
   const painSpots = metrics.painSpots.filter((s) => s.level !== "note");
   const jobs: SpareJob[] = [];
+  const adjustments = adjustToday(units, allowance, painSpots);
 
-  for (const adj of adjustToday(units, allowance, painSpots)) {
+  // Steuern nach oben (docs/MASSNAHMEN.md 1.2): nur, wenn heute nichts gebremst wird und die
+  // Einheiten heute noch nicht angepasst wurden (erneutes Speichern des Check-ins erhöht nicht doppelt).
+  const untouched = adjustments.every((a) => a.change.action === "keep" && !a.spare) && todays.every((r) => r.adjusted_on !== today);
+  if (untouched) {
+    const core = rows.map(toCoreSession);
+    const sunday = addDays(monday, 6);
+    const first = await firstDataDate(supabase, userId);
+    const extraSession = (load: number): Session => ({
+      id: "raise",
+      date: today,
+      type: "gym",
+      status: "planned",
+      durationMin: load,
+      rpe: null,
+      targetRpe: 1,
+      defaultRpe: 1,
+      isFixture: false,
+    });
+    const raise = raiseToday(units, allowance, {
+      light: metrics.light,
+      readiness: metrics.readiness,
+      hasPain: painSpots.length > 0,
+      restPhase: off ? offseasonWeek(off.phase, today).block === "recover" : false,
+      projectedAcwr: projectedAcwr(core, sunday, today, first),
+      projectedWith: (extra) => projectedAcwr([...core, extraSession(extra)], sunday, today, first),
+    });
+    if (raise && raise.change.action === "raise") {
+      const c = raise.change;
+      await supabase
+        .from("sessions")
+        .update({ duration_min: c.durationMin, target_rpe: c.targetRpe, default_rpe: c.targetRpe, adjustment: "raise", adjusted_on: today })
+        .eq("id", raise.id);
+      for (const e of exercisesOf(raise.id)) {
+        const prescription = increasePrescription(e.prescription ?? "", c.setFactor);
+        if (prescription === e.prescription) continue;
+        await supabase.from("planned_exercises").update({ prescription }).eq("id", e.id);
+        if (e.exercise_id) {
+          await supabase.from("session_exercises").update({ note: prescription }).eq("session_id", raise.id).eq("exercise_id", e.exercise_id);
+        }
+      }
+    }
+    return jobs;
+  }
+
+  for (const adj of adjustments) {
     const row = todays.find((r) => r.id === adj.id)!;
     const mark = { adjustment: adj.reason, adjusted_on: today };
     const c = adj.change;

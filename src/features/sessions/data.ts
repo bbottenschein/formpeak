@@ -32,7 +32,7 @@ export interface SessionRow {
   /** Titel einer vorgeschlagenen Einheit (Wochenplan), sonst null. */
   title: string | null;
   /** Warum die Einheit heute nach dem Check-in angepasst wurde (tägliche Anpassung). */
-  adjustment: "light_red" | "light_yellow" | "pain" | "rules" | null;
+  adjustment: "light_red" | "light_yellow" | "pain" | "rules" | "raise" | null;
   adjusted_on: string | null;
   /** Wissenschaftliche Grundlage einer vorgeschlagenen Einheit (Schlüssel aus plan/basis.ts). */
   basis: string[];
@@ -53,6 +53,8 @@ export function toCoreSession(s: SessionRow): Session {
     isFixture: s.is_fixture,
     expectedIntensity: s.expected_intensity,
     gymFocus: s.gym_focus,
+    matchMinutes: s.match_minutes,
+    focus: s.focus ?? [],
   };
 }
 

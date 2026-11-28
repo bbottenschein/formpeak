@@ -8,6 +8,10 @@ an der wir den Mehrwert ablesen. Was keinem Pfeiler dient, wird reduziert oder g
 
 Umgesetzt (28.11.2026): **0.1–0.3** (Messung, „Deine Bilanz“, Admin-Summen), **2.1** (Tagesinhalt),
 **1.1** (Load-Korridor), **4.2** (Check-in mit 5 Tipps, Abend-Check-in entfernt).
+Umgesetzt (28.11.2026, Schritt 3): **1.2** (tägliche Anpassung auch nach oben), **1.3 teilweise**
+(KI-Wochenplan zielt in den Korridor; Deload in der Season fehlt noch – dafür braucht es den
+Saisonstart, siehe P4), **1.4** (Begründung „Heute mehr“ im Info), **1.5** (Freigabe heute),
+**S1** (Sprint-Dosis in Kalender, Heute, Wochenplan und Bilanz).
 
 ## Entschieden (Q&A 28.11.2026)
 
@@ -128,7 +132,7 @@ Apple Health (Puls) und FitDays (Gewicht) per Kurzbefehl, Trainer-Modus.
 
 1. ~~**0.1–0.3** Messung~~ (erledigt 28.11.2026)
 2. ~~**2.1, 1.1, 4.2** Tagesinhalt, Korridor, kurzer Check-in~~ (erledigt 28.11.2026)
-3. **1.2–1.5 + S1** Steuern in beide Richtungen mit Sprint-Dosis – der Kern der Value Proposition.
+3. ~~**1.2–1.5 + S1** Steuern in beide Richtungen mit Sprint-Dosis~~ (erledigt 28.11.2026, Deload in der Season offen)
 4. **P1, C1** Ausgleich nach Spielminuten, Sonntags-Briefing (2.3).
 5. **4.1, 3.1, 5.x** Startbildschirm, Progress, Sprache.
 6. **P2, B2** Spielplan-Import, eigene Muster.

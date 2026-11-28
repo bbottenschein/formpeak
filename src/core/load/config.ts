@@ -60,6 +60,19 @@ export const LOAD_CONFIG = {
     lowerBodyLatestBeforeMatch: 3,
     yellowReduction: 0.3,
   },
+  /** Steuern nach oben (docs/MASSNAHMEN.md 1.2, S1): bewusst Reize setzen, wenn Luft ist. */
+  steer: {
+    /** Mehr nur bei grüner Ampel und mindestens dieser Readiness. */
+    raiseMinReadiness: 80,
+    /** Dauer +15 %, Ziel-RPE +1 (höchstens 8), ein Satz mehr (Faktor auf die Satzzahl). */
+    raiseDurationFactor: 1.15,
+    raiseRpeStep: 1,
+    raiseMaxRpe: 8,
+    raiseSetFactor: 1.25,
+    /** Sprint-Dosis: Läufe nahe Höchstgeschwindigkeit pro Woche (Spiel ab 45 min zählt als einer). */
+    sprintDosePerWeek: 2,
+    matchMinutesForSprintDose: 45,
+  },
   /** Off-Season (Pause ohne Teamtraining/Spiele), SPEC 7.3. */
   offseason: {
     /** Abschnitt „Erholen“: nur locker. */

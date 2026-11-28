@@ -58,7 +58,7 @@ export async function getReviewData(supabase: Supabase, userId: string, kind: Re
     firstDataDate(supabase, userId),
   ]);
 
-  const sessions = rows.map((r) => ({ ...toCoreSession(r), adjusted: r.adjustment != null }));
+  const sessions = rows.map((r) => ({ ...toCoreSession(r), adjusted: r.adjustment != null && r.adjustment !== "raise" }));
   const end = addDays(to, -1) < today ? addDays(to, -1) : today;
   const zone = loadZone(projectedAcwr(sessions, end, today, first));
   const stats = reviewStats(sessions, (checkins ?? []).map((c) => c.date), from, to, today, zone);
@@ -98,7 +98,7 @@ export async function getConsistency(supabase: Supabase, userId: string, today: 
         date: r.date,
         status: r.status,
         suggested: r.planned_by === "ai" || r.planned_by === "rules",
-        adjusted: r.adjustment != null,
+        adjusted: r.adjustment != null && r.adjustment !== "raise",
       })),
       from,
       today,

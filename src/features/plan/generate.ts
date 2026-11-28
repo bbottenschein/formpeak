@@ -13,10 +13,13 @@ import {
   weekLoads,
   type DailyMetrics,
   type PlanCheckContext,
+  sprintDose,
+  weekCorridor,
 } from "@/core/load";
 import type { GoalData } from "@/features/goals/queries";
 import { ensureFixtures, isOpenSuggestion, loadSessions, toCoreSession, type SessionRow } from "@/features/sessions/data";
 import { ROUTINES } from "@/features/today/routines";
+import { firstDataDate } from "@/features/today/metrics";
 import { hasAnthropicKey } from "@/lib/env.server";
 import type { Translate } from "@/lib/i18n/translate";
 import type { createClient } from "@/lib/supabase/server";
@@ -312,6 +315,11 @@ export async function planWeek(input: PlanWeekInput): Promise<boolean> {
         saison_wochenlast_au: off ? await seasonWeekLoad(supabase, userId) : null,
         ruhetage: requiredRestDays(ctx),
         pflichtinhalte: requiredFocus(ctx),
+        load_korridor: { ohne_plan: weekCorridor(weekStart, sessions, today, await firstDataDate(supabase, userId)).zone },
+        sprint_dosis: (() => {
+          const d = sprintDose(weekStart, sessions, today);
+          return { ziel: d.target, durch_spiele: d.count + d.planned, fehlt: d.missing };
+        })(),
         wochenlast_budget_au: budget,
         kennzahlen_heute: input.todayMetrics
           ? {

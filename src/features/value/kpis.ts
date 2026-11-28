@@ -1,4 +1,4 @@
-import { addDays, loadZone, mondayOf, projectedAcwr, type IsoDate, type LoadZone, type Session } from "@/core/load";
+import { addDays, loadZone, mondayOf, projectedAcwr, sprintDose, type IsoDate, type LoadZone, type Session } from "@/core/load";
 import { completionRate, type PlanOutcome } from "@/features/review/logic";
 
 /**
@@ -10,8 +10,10 @@ import { completionRate, type PlanOutcome } from "@/features/review/logic";
 export interface KpiSession extends Session {
   /** Vorschlag der App (ai/rules). */
   suggested: boolean;
-  /** Von der täglichen Anpassung geändert (gebremst). */
+  /** Von der täglichen Anpassung gebremst (gekürzt, getauscht, gestrichen). */
   adjusted: boolean;
+  /** Von der täglichen Anpassung bewusst erhöht (mehr Reiz). */
+  raised?: boolean;
 }
 
 export interface WeekKpi {
@@ -21,6 +23,8 @@ export interface WeekKpi {
   completion: number | null;
   /** Woche im Korridor und ≥ 80 % des Plans erledigt. */
   northStar: boolean;
+  /** Sprint-Dosis der Woche erreicht. */
+  sprintDose: boolean;
 }
 
 export const NORTH_STAR_COMPLETION = 80;
@@ -42,7 +46,14 @@ export function weekKpis(weeks: IsoDate[], sessions: KpiSession[], today: IsoDat
     const sunday = addDays(monday, 6);
     const zone = loadZone(projectedAcwr(sessions, sunday, today, firstDataDate));
     const completion = completionRate(sessions.map(outcome), monday, addDays(sunday, 1), today);
-    return { monday, zone, completion, northStar: zone === "in" && completion != null && completion >= NORTH_STAR_COMPLETION };
+    const dose = sprintDose(monday, sessions, today);
+    return {
+      monday,
+      zone,
+      completion,
+      northStar: zone === "in" && completion != null && completion >= NORTH_STAR_COMPLETION,
+      sprintDose: dose.count >= dose.target,
+    };
   });
 }
 
@@ -108,6 +119,10 @@ export interface ValueBalance {
   weeks: number;
   weeksInCorridor: number;
   brakes: number;
+  raises: number;
+  /** Abgeschlossene Wochen mit erreichter Sprint-Dosis. */
+  sprintWeeks: number;
+  completedWeeks: number;
   painDays: number;
   /** Beweisen */
   bests: number;
@@ -139,6 +154,9 @@ export function valueBalance(i: BalanceInput, from: IsoDate, to: IsoDate, today:
     weeks: weeks.filter((w) => w.zone != null).length,
     weeksInCorridor: weeks.filter((w) => w.zone === "in").length,
     brakes: brakes(i.sessions, from, to),
+    raises: i.sessions.filter((s) => s.raised && s.date >= from && s.date < to).length,
+    sprintWeeks: weeks.filter((w) => w.sprintDose).length,
+    completedWeeks: weeks.length,
     painDays: painDays(i.painDates, from, to),
     bests: i.bests,
     tests: testChanges(

@@ -44,10 +44,11 @@ export function BasisList({ basis, t }: { basis: string[]; t: Translate }) {
 /** Hinweis „Heute angepasst“ mit Begründung hinter dem Info-Symbol. */
 export function AdjustedBadge({ session, today, t }: { session: SessionRow; today: string; t: Translate }) {
   if (!session.adjustment || session.adjusted_on !== today) return null;
+  const label = session.adjustment === "raise" ? t("plan.adjust.badgeRaise") : t("plan.adjust.badge");
   return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-xs text-muted">
-      {t("plan.adjust.badge")}
-      <Info title={t("plan.adjust.badge")} className="-my-1 size-5">
+    <span className="inline-flex items-center gap-1 self-start rounded-md border border-line px-2 py-0.5 text-xs text-muted">
+      {label}
+      <Info title={label} className="-my-1 size-5">
         <p>{t(`plan.adjust.why.${session.adjustment}`)}</p>
       </Info>
     </span>

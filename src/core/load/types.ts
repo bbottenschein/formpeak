@@ -31,6 +31,10 @@ export interface Session {
   isFixture: boolean;
   expectedIntensity?: ExpectedIntensity | null;
   gymFocus?: GymFocus | null;
+  /** Spielminuten aus dem Feedback (nur Spiele). */
+  matchMinutes?: number | null;
+  /** Inhalte einer vorgeschlagenen Einheit (z. B. „sprint“, „prevention“). */
+  focus?: string[];
 }
 
 export type TrafficLight = "grey" | "green" | "yellow" | "red";

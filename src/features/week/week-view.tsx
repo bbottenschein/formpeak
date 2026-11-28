@@ -111,6 +111,16 @@ export function WeekView({ week, today, t }: { week: WeekData; today: string; t:
       <div className="flex flex-col gap-3 border-t border-line pt-4 text-sm">
         <LoadCorridor acwr={week.corridor.acwr} zone={week.corridor.zone} title={t("corridor.titleWeek")} t={t} compact />
         {corridorTip && <p className="text-muted">{t(`today2.tips.${corridorTip}`)}</p>}
+        <div className="flex items-center justify-between gap-2">
+          <span>
+            <span className="eyebrow mr-2 text-xs">{t("sprint.title")}</span>
+            <span className="font-display text-lg font-semibold tabular-nums">{t("sprint.value", { count: week.sprint.count, target: week.sprint.target })}</span>
+            {week.sprint.planned > 0 && <span className="text-muted"> {t("sprint.plannedSuffix", { planned: week.sprint.planned })}</span>}
+          </span>
+          <Info title={t("sprint.title")}>
+            <p>{t("sprint.info")}</p>
+          </Info>
+        </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           <Link href={`/sessions/new?date=${week.monday < today && today <= sunday ? today : week.monday}&fixture=1`} className="text-muted underline underline-offset-4">
             + {t("week.addFixtureShort")}
