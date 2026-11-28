@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { addDays, corridorHint, loadZone, matchdayContext, mondayOf, needsCompensation, offseasonWeek, releaseToday, weekdayOf, type AdjustReason } from "@/core/load";
+import { addDays, baselineActive, corridorHint, loadZone, matchdayContext, mondayOf, needsCompensation, offseasonWeek, releaseToday, weekdayOf, type AdjustReason } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
 import { getCheckinStatus } from "@/features/checkin/queries";
 import { StatusCard } from "@/features/overview/status-card";
@@ -291,7 +291,7 @@ export default async function StartPage() {
         </div>
       )}
 
-      <LoadCorridor acwr={metrics.acwr} zone={loadZone(metrics.acwr)} title={t("corridor.title")} t={t} />
+      <LoadCorridor acwr={metrics.acwr} zone={loadZone(metrics.acwr)} title={t("corridor.title")} t={t} estimated={baselineActive(user.baselineUntil, today)} />
 
       {(consistency.streak > 0 || consistency.rate != null) && (
         <div className="flex items-center justify-between gap-2 border-y border-line py-2.5 text-sm">

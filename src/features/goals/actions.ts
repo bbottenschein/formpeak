@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/features/auth/session";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { mondayOf, userToday } from "@/lib/date";
+import { addDays, mondayOf, userToday } from "@/lib/date";
+import { ensureFixtures } from "@/features/sessions/data";
 import { summarizeGoal, type GoalContext, type GoalSummaryResult } from "./ai";
 import { scheduleFinalTest } from "./lifecycle";
-import { nextTestDate } from "./progress";
+import { firstTestDate, nextTestDate } from "./progress";
 import { GOAL_TYPES, goalSaveSchema, type GoalType } from "./schema";
 import { suggestTests, TEST_KEYS, type TestKey } from "./tests";
 
@@ -81,7 +82,8 @@ export async function saveGoal(_prev: GoalState, formData: FormData): Promise<Go
   // (beim nächsten Öffnen von Heute/Kalender; offene Vorschläge werden dabei ersetzt).
   await supabase.from("week_plans").delete().eq("user_id", user.id).gte("week_start", mondayOf(userToday(user.timezone)));
   revalidatePath("/", "layout");
-  redirect("/goals");
+  // Aus dem Onboarding direkt zum Start (dort entsteht der erste Wochenplan).
+  redirect(formData.get("next") === "/" ? "/" : "/goals");
 }
 
 /**
@@ -120,9 +122,24 @@ async function planReferenceTests(
       { user_id: userId, goal_id: goalId, test_key: testKey, status: "planned", scheduled_for: nextTestDate(today) },
     ]);
   } else {
+    // Erster Test an einem freien Tag – nicht am Spieltag, davor oder danach, nicht an Trainingstagen.
+    await ensureFixtures(supabase, userId, today, addDays(today, 8));
+    const { data: fixtures } = await supabase
+      .from("sessions")
+      .select("date, type")
+      .eq("user_id", userId)
+      .eq("is_fixture", true)
+      .neq("status", "cancelled")
+      .gte("date", addDays(today, -1))
+      .lte("date", addDays(today, 8));
+    const busy = new Set<string>();
+    for (const f of fixtures ?? []) {
+      busy.add(f.date);
+      if (f.type === "match") [addDays(f.date, -1), addDays(f.date, 1)].forEach((d) => busy.add(d));
+    }
     await supabase
       .from("goal_tests")
-      .insert({ user_id: userId, goal_id: goalId, test_key: testKey, status: "planned", scheduled_for: today });
+      .insert({ user_id: userId, goal_id: goalId, test_key: testKey, status: "planned", scheduled_for: firstTestDate(today, busy) });
   }
 }
 

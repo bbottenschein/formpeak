@@ -16,7 +16,7 @@ import {
 import type { GoalData } from "@/features/goals/queries";
 import { getOffseason } from "@/features/offseason/queries";
 import { isOpenSuggestion, loadSessions, toCoreSession } from "@/features/sessions/data";
-import { firstDataDate } from "@/features/today/metrics";
+import { loadStart } from "@/features/today/metrics";
 import { hasAnthropicKey } from "@/lib/env.server";
 import type { Translate } from "@/lib/i18n/translate";
 import type { createClient } from "@/lib/supabase/server";
@@ -89,9 +89,10 @@ export async function adjustTodayPlan(input: {
   // Einheiten heute noch nicht angepasst wurden (erneutes Speichern des Check-ins erhöht nicht doppelt).
   const untouched = adjustments.every((a) => a.change.action === "keep" && !a.spare) && todays.every((r) => r.adjusted_on !== today);
   if (untouched) {
-    const core = rows.map(toCoreSession);
+    const start = await loadStart(supabase, userId);
+    const core = [...start.baseline, ...rows.map(toCoreSession)];
     const sunday = addDays(monday, 6);
-    const first = await firstDataDate(supabase, userId);
+    const first = start.first;
     const extraSession = (load: number): Session => ({
       id: "raise",
       date: today,

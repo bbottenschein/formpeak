@@ -11,6 +11,10 @@ export type CurrentUser = {
   role: Role;
   timezone: string;
   locale: string;
+  /** Onboarding abgeschlossen (docs/MASSNAHMEN.md 4.6). */
+  onboarded: boolean;
+  /** Letzter Tag des geschätzten Startwerts (Onboarding), sonst null. */
+  baselineUntil: string | null;
 };
 
 /**
@@ -25,7 +29,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("id, display_name, role, timezone, locale")
+    .select("id, display_name, role, timezone, locale, onboarded_at, baseline_until")
     .eq("id", userId)
     .maybeSingle();
 
@@ -38,6 +42,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
     role: profile.role as Role,
     timezone: profile.timezone,
     locale: profile.locale,
+    onboarded: profile.onboarded_at != null,
+    baselineUntil: profile.baseline_until ?? null,
   };
 });
 

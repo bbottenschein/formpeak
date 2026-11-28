@@ -210,3 +210,22 @@ Umsetzung von `docs/MASSNAHMEN.md` 4.3, 4.4, 2.4 und 2.5.
   nächste Lauf gesperrt (überspringbar). Intervalle laufen als Countdown.
 - **Abschluss nach dem Training** (`/sessions/[id]/done`): Dauer, Anstrengung, Load-Punkte, neue
   Bestwerte, auf welches Ziel die Einheit einzahlt, Sprint-Dosis der Woche und Load danach.
+
+## Onboarding (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` 4.6.
+
+- **Geführter Einstieg** für neue Konten (`/welcome`, ohne Tab-Leiste), nach der Einwilligung:
+  Teamtraining (Tage, Uhrzeit) → Spiele (Tag, Anstoß, optional Spielplan-Link) oder Off-Season →
+  Startwert → Erinnerungen → Ziel-Assistent (`/welcome/goal`) bzw. Off-Season-Assistent. Danach
+  steht auf dem Start die erste Woche. Bestehende Konten gelten als eingerichtet.
+- **Startwert gegen den Kaltstart:** „Wie oft pro Woche in den letzten 4 Wochen, wie anstrengend?“
+  → geschätzte Load-Punkte pro Woche (Einheiten × 75 min × RPE 4/6/8). Die App rechnet damit 28
+  gleichmäßige Tage vor dem Start (`baselineSessions` in `src/core/load/baseline.ts`), nur für den
+  ACWR – nie als Einheiten angezeigt, nicht in den Load-Balken. Der Load-Korridor gilt ab Tag 1,
+  im Info als „teils geschätzt“ markiert, bis die Schätzung aus dem 28-Tage-Fenster fällt.
+- **Erster Referenztest** an einem freien Tag (kein Fußballtermin, nicht rund ums Spiel) statt
+  immer am ersten Tag.
+- Migration `20261212000000_onboarding.sql` (`profiles.onboarded_at`, `baseline_weekly_load`,
+  `baseline_until`; bestehende Konten werden auf „eingerichtet“ gesetzt).
+- Demo: `scripts/seed-demo.mjs` legt zusätzlich `neu@test.local` (ohne Daten) für den Einstieg an.

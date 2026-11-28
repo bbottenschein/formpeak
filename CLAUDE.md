@@ -72,8 +72,8 @@ offen benennen.
 - `src/app/` – nur Routing, dünne Seiten.
   - `(app)/` – alles hinter dem Login, mit Tab-Leiste (Heute · + · Ziel · Kalender),
     Profil oben rechts.
-  - `login/`, `invite/` – öffentlich.
-- `src/features/<modul>/` – ein Ordner pro Feature (`overview`, `today`, `plan`, `training`, `offseason`, `review`, `value`, `coach`, `goals`, `week`, `log`, `checkin`,
+  - `login/`, `invite/` – öffentlich; `consent/`, `welcome/` (Einstieg neuer Konten) ohne Tab-Leiste.
+- `src/features/<modul>/` – ein Ordner pro Feature (`overview`, `today`, `plan`, `training`, `offseason`, `review`, `value`, `onboarding`, `coach`, `goals`, `week`, `log`, `checkin`,
   `bodymap`, `gym`, `calendar`, `history`, `settings`, `notifications`, `auth`, `admin`, `shell`, `ui`).
   Komponenten, Server Actions, Queries und reine Logik des Moduls liegen dort.
 - `src/lib/` – modulübergreifende Helfer (Supabase-Clients, Datum/Zeitzone, Env, i18n).

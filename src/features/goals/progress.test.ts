@@ -101,3 +101,15 @@ describe("finalTestDate", () => {
     expect(finalTestDate("2026-12-02", new Set(["2026-12-02"]), "2026-12-01")).toBe("2026-12-01");
   });
 });
+
+describe("firstTestDate", () => {
+  it("frühester freier Tag ab heute", async () => {
+    const { firstTestDate } = await import("./progress");
+    // Sa Spiel: Fr, Sa, So belegt; Di + Do Training.
+    const busy = new Set(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01", "2026-12-03"]);
+    expect(firstTestDate("2026-11-28", busy)).toBe("2026-11-30");
+    expect(firstTestDate("2026-11-25", busy)).toBe("2026-11-25");
+    // Alles belegt → heute.
+    expect(firstTestDate("2026-11-28", new Set(["2026-11-28", "2026-11-29", "2026-11-30"]), 3)).toBe("2026-11-28");
+  });
+});

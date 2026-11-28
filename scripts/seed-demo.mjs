@@ -29,6 +29,17 @@ const must = ({ error, data }) => {
   return data;
 };
 
+// Zusätzlich ein frisches Konto ohne Daten für den Einstieg (Onboarding): neu@test.local / demo-pass-1.
+{
+  const { data: all } = await db.auth.admin.listUsers();
+  const fresh = all.users.find((u) => u.email === "neu@test.local");
+  if (fresh) await db.auth.admin.deleteUser(fresh.id);
+  const { user: n } = must(
+    await db.auth.admin.createUser({ email: "neu@test.local", password: "demo-pass-1", email_confirm: true, user_metadata: { name: "Lena" } }),
+  );
+  must(await db.from("consents").insert({ user_id: n.id, kind: "health_data", version: process.env.CONSENT_VERSION ?? "2026-11-26" }));
+}
+
 const EMAIL = "demo@test.local";
 const { data: list } = await db.auth.admin.listUsers();
 const old = list.users.find((u) => u.email === EMAIL);
@@ -42,7 +53,7 @@ must(await db.from("consents").insert({ user_id: uid, kind: "health_data", versi
 must(
   await db
     .from("profiles")
-    .update({ extra_sessions_per_week: 2, time_budget_min: 60, available_weekdays: [1, 3], equipment: ["gym", "outdoor", "pitch"] })
+    .update({ extra_sessions_per_week: 2, time_budget_min: 60, available_weekdays: [1, 3], equipment: ["gym", "outdoor", "pitch"], onboarded_at: new Date().toISOString() })
     .eq("id", uid),
 );
 

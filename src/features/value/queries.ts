@@ -3,7 +3,7 @@ import { addDays, computeReadiness, loadZone, projectedAcwr, type IsoDate } from
 import { lowerIsBetter, type TestKey } from "@/features/goals/tests";
 import type { GoalType } from "@/features/goals/schema";
 import { loadSessions, toCoreSession } from "@/features/sessions/data";
-import { firstDataDate } from "@/features/today/metrics";
+import { loadStart } from "@/features/today/metrics";
 import type { createClient } from "@/lib/supabase/server";
 import { valueBalance, type ValueBalance } from "./kpis";
 import type { RatedMatch } from "./patterns";
@@ -15,7 +15,7 @@ export async function getBalance(supabase: Supabase, userId: string, from: IsoDa
   const [rows, first, { data: checkins }, { data: pains }, { data: goal }] = await Promise.all([
     // 28 Tage vor dem Zeitraum für den Load-Korridor der ersten Woche.
     loadSessions(supabase, userId, addDays(from, -35), addDays(to, -1)),
-    firstDataDate(supabase, userId),
+    loadStart(supabase, userId),
     supabase.from("checkins").select("date").eq("user_id", userId).eq("kind", "morning").gte("date", from).lt("date", to),
     supabase.from("pain_entries").select("date").eq("user_id", userId).gt("intensity", 0).gte("date", from).lt("date", to),
     supabase.from("goals").select("id, type").eq("user_id", userId).eq("active", true).maybeSingle(),
@@ -26,19 +26,22 @@ export async function getBalance(supabase: Supabase, userId: string, from: IsoDa
 
   return valueBalance(
     {
-      sessions: rows.map((r) => ({
+      sessions: [
+        ...first.baseline.map((b) => ({ ...b, suggested: false, adjusted: false })),
+        ...rows.map((r) => ({
         ...toCoreSession(r),
         suggested: r.planned_by === "ai" || r.planned_by === "rules",
         adjusted: r.adjustment != null && r.adjustment !== "raise",
         raised: r.adjustment === "raise",
-      })),
+        })),
+      ],
       checkinDates: (checkins ?? []).map((c) => c.date),
       painDates: (pains ?? []).map((p) => p.date),
       tests: (tests ?? [])
         .filter((x) => x.date && x.value != null)
         .map((x) => ({ key: x.test_key as string, date: x.date as string, value: Number(x.value) })),
       bests,
-      firstDataDate: first,
+      firstDataDate: first.first,
       lowerIsBetter: (key) => lowerIsBetter(key as TestKey, (goal?.type ?? "strength") as GoalType),
     },
     from,
@@ -95,11 +98,11 @@ export async function getRatedMatches(supabase: Supabase, userId: string, today:
       .eq("kind", "morning")
       .in("date", dates),
     loadSessions(supabase, userId, addDays(earliest, -35), today),
-    firstDataDate(supabase, userId),
+    loadStart(supabase, userId),
   ]);
-  const core = rows.map(toCoreSession);
+  const core = [...first.baseline, ...rows.map(toCoreSession)];
   return rated.map((m) => {
-    const zone = loadZone(projectedAcwr(core, m.date, today, first));
+    const zone = loadZone(projectedAcwr(core, m.date, today, first.first));
     const c = (checkins ?? []).find((x) => x.date === m.date);
     // Readiness aus daily_metrics; fehlt sie, aus dem Check-in des Tages (ohne Ruhepuls-Vergleich).
     const stored = (metrics ?? []).find((x) => x.date === m.date)?.readiness ?? null;

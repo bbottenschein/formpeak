@@ -1,6 +1,8 @@
 import "server-only";
 import {
   addDays,
+  baselineSessions,
+  type Session,
   computeDailyMetrics,
   computeTrend,
   type DailyInput,
@@ -17,8 +19,28 @@ const LOOKBACK_DAYS = 90;
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/** Erster Tag mit Daten (Start der Kalibrierung). */
+/**
+ * Beginn der Daten für den ACWR: erster echter Tag oder – mit Startwert aus dem Onboarding –
+ * der Beginn der Schätzung, dazu die geschätzten Tage selbst (nur für die Belastungsrechnung).
+ */
+export async function loadStart(supabase: Supabase, userId: string): Promise<{ first: string | null; baseline: Session[] }> {
+  const [first, { data: profile }] = await Promise.all([
+    realFirstDataDate(supabase, userId),
+    supabase.from("profiles").select("baseline_weekly_load, baseline_until").eq("id", userId).maybeSingle(),
+  ]);
+  const baseline =
+    profile?.baseline_weekly_load && profile.baseline_until ? baselineSessions(profile.baseline_weekly_load, profile.baseline_until) : [];
+  const start = baseline[0]?.date ?? null;
+  return { first: start && (!first || start < first) ? start : first, baseline };
+}
+
+/** Beginn der Daten für den ACWR (inklusive Startwert aus dem Onboarding). */
 export async function firstDataDate(supabase: Supabase, userId: string): Promise<string | null> {
+  return (await loadStart(supabase, userId)).first;
+}
+
+/** Erster Tag mit echten Daten. */
+async function realFirstDataDate(supabase: Supabase, userId: string): Promise<string | null> {
   const [checkin, session] = await Promise.all([
     supabase.from("checkins").select("date").eq("user_id", userId).order("date").limit(1).maybeSingle(),
     supabase.from("sessions").select("date").eq("user_id", userId).order("date").limit(1).maybeSingle(),
@@ -50,14 +72,15 @@ async function loadDailyInput(userId: string, date: string, today: string): Prom
       .eq("user_id", userId)
       .gte("date", from)
       .lte("date", date),
-    firstDataDate(supabase, userId),
+    loadStart(supabase, userId),
   ]);
   for (const r of [checkins, pains]) {
     if (r.error) throw new Error(`Daten für Kennzahlen nicht lesbar: ${r.error.message}`);
   }
 
   return {
-    sessions: sessions.map(toCoreSession),
+    // Startwert aus dem Onboarding zählt nur für die Belastungsrechnung (Tage vor dem Start).
+    sessions: [...first.baseline, ...sessions.map(toCoreSession)],
     morningCheckins: (checkins.data ?? []).map(
       (c): MorningCheckin => ({
         date: c.date,
@@ -70,7 +93,7 @@ async function loadDailyInput(userId: string, date: string, today: string): Prom
       }),
     ),
     painEntries: (pains.data ?? []) as PainEntry[],
-    firstDataDate: first,
+    firstDataDate: first.first,
     today,
   };
 }
@@ -87,9 +110,14 @@ export async function computeTodayWithTrend(
   days = 28,
 ): Promise<{ metrics: DailyMetrics; trend: TrendPoint[] }> {
   const input = await loadDailyInput(userId, today, today);
+  // Geschätzte Tage (Startwert) nicht als echte Last in den Balken zeigen.
+  const estimated = new Map<string, number>();
+  for (const s of input.sessions) if (s.id.startsWith("baseline-")) estimated.set(s.date, s.durationMin * (s.rpe ?? 0));
   return {
     metrics: computeDailyMetrics(today, input),
-    trend: computeTrend(addDays(today, -(days - 1)), today, input),
+    trend: computeTrend(addDays(today, -(days - 1)), today, input).map((p) =>
+      estimated.has(p.date) ? { ...p, load: Math.max(0, p.load - estimated.get(p.date)!) } : p,
+    ),
   };
 }
 

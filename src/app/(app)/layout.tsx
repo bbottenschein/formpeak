@@ -14,6 +14,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await getCurrentUser();
   // Ohne Einwilligung zur Verarbeitung von Gesundheitsdaten keine App (Art. 9 DSGVO).
   if (!(await hasHealthConsent(user.id))) redirect("/consent");
+  // Neue Konten: erst der geführte Einstieg (docs/MASSNAHMEN.md 4.6).
+  if (!user.onboarded) redirect("/welcome");
   return (
     <>
       <AppHeader />

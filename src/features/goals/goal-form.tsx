@@ -50,7 +50,7 @@ function withTests(g: GoalInput, firstSuggestion: TestKey | null): Pick<GoalInpu
 }
 
 /** Ziel-Assistent: eine Frage pro Schritt, am Ende Zusammenfassung mit KI-Text, Target und Testvorschlag. */
-export function GoalForm({ initial, part = "all" }: { initial: GoalInput; part?: GoalFormPart }) {
+export function GoalForm({ initial, part = "all", nextHref }: { initial: GoalInput; part?: GoalFormPart; nextHref?: "/" }) {
   const t = useT();
   const [g, setG] = useState<GoalInput>(initial);
   const [stepIndex, setStepIndex] = useState(0);
@@ -289,6 +289,7 @@ export function GoalForm({ initial, part = "all" }: { initial: GoalInput; part?:
       {step === "summary" && (
         <form action={action} className="flex flex-col gap-5">
           <input type="hidden" name="payload" value={JSON.stringify(g)} />
+          {nextHref && <input type="hidden" name="next" value={nextHref} />}
           <WizardQuestion title={t("goal.summaryTitle")} />
 
           <section className="card flex flex-col gap-2">

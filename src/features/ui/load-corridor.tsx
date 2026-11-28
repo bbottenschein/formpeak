@@ -23,6 +23,7 @@ export function LoadCorridor({
   title,
   t,
   compact = false,
+  estimated = false,
 }: {
   acwr: number | null;
   zone: LoadZone | null;
@@ -30,6 +31,8 @@ export function LoadCorridor({
   title: string;
   t: Translate;
   compact?: boolean;
+  /** Korridor stützt sich noch auf den geschätzten Startwert aus dem Onboarding. */
+  estimated?: boolean;
 }) {
   const a = LOAD_CONFIG.acwr;
   const value = acwr?.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -40,6 +43,7 @@ export function LoadCorridor({
         <Info title={t("corridor.infoTitle")} className="-my-1">
           <p>{t("corridor.info")}</p>
           {value && <p>{t("corridor.infoValue", { value })}</p>}
+          {estimated && <p>{t("corridor.estimated")}</p>}
           <p className="text-muted">{t("corridor.infoLimits")}</p>
         </Info>
       </div>

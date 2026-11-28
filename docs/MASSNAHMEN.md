@@ -21,6 +21,7 @@ Umgesetzt (28.11.2026, Schritt 6): **4.5** („+“ als Schnell-Blatt, Coach als
 2.6), **P2** (Spielplan-Import per iCal-Link oder .ics, täglicher Abgleich), **B2** (Spielnote, „Deine Muster“).
 Umgesetzt (28.11.2026, Schritt 7): **4.3** (Feedback aus der Push mit einem Tipp), **4.4** (Push-Konzept),
 **2.4** (Run-Modus), **2.5** (Abschluss nach dem Training).
+Umgesetzt (28.11.2026, Schritt 8): **4.6** (Onboarding mit Startwert gegen den Kaltstart).
 
 ## Entschieden (Q&A 28.11.2026)
 
@@ -88,7 +89,7 @@ erzeugt nur einen Tipp-Text.
 | 4.3 | Fixture-Feedback als 1-Tap direkt aus der Push (RPE, Dauer vorbelegt) | Feedback-Quote |
 | 4.4 | Push-Konzept: höchstens 2 pro Tag (Morgen-Plan, Feedback nach Termin) plus Sonntag Woche | Opt-out-Rate |
 | 4.5 | „+“ als Schnell-Blatt statt eigener Bereich | – |
-| 4.6 | Onboarding als ein Flow mit Startwert gegen den Kaltstart und erster Einheit am ersten Tag (von Benedikt zurückgestellt) | Aktivierung Woche 1 |
+| 4.6 | Onboarding als ein Flow mit Startwert gegen den Kaltstart und erster Einheit am ersten Tag (umgesetzt 28.11.2026) | Aktivierung Woche 1 |
 | 4.7 | Season/Off-Season-Wechsel vorschlagen, wenn 10 Tage keine Termine eingetragen sind | – |
 
 ## 5. Reduzieren

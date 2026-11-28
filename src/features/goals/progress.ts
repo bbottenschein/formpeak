@@ -107,3 +107,15 @@ export function finalTestDate(targetDate: IsoDate, busy: Set<IsoDate>, earliest:
   }
   return targetDate < earliest ? earliest : targetDate;
 }
+
+/**
+ * Erster Referenztest (Onboarding): frühester Tag ab heute, der frei ist – kein Fußballtermin, nicht
+ * am Tag vor oder nach einem Spiel. Findet sich in einer Woche keiner, bleibt es bei heute.
+ */
+export function firstTestDate(today: IsoDate, busy: Set<IsoDate>, horizon = 7): IsoDate {
+  for (let i = 0; i < horizon; i++) {
+    const d = addDays(today, i);
+    if (!busy.has(d)) return d;
+  }
+  return today;
+}

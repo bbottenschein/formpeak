@@ -17,7 +17,7 @@ import {
 } from "@/core/load";
 import { ensureFixtures, loadSessions, toCoreSession, type SessionRow } from "@/features/sessions/data";
 import { createClient } from "@/lib/supabase/server";
-import { firstDataDate } from "@/features/today/metrics";
+import { loadStart } from "@/features/today/metrics";
 
 export interface WeekSession extends SessionRow {
   hints: SessionHint[];
@@ -63,7 +63,7 @@ export async function getWeek(
   const from = addDays(monday, -28);
   const to = addDays(monday, 13);
   await ensureFixtures(supabase, userId, addDays(monday, -7), to);
-  const [rows, first] = await Promise.all([loadSessions(supabase, userId, from, to), firstDataDate(supabase, userId)]);
+  const [rows, first] = await Promise.all([loadSessions(supabase, userId, from, to), loadStart(supabase, userId)]);
   const core = rows.map(toCoreSession);
 
   const { count } = await supabase
@@ -115,7 +115,7 @@ export async function getWeek(
     days,
     // Die Wochenlast steht als Load-Korridor da; der 15-%-Hinweis bleibt Regel der Planung.
     hints: weekHints(monday, core, today).filter((h) => h.code !== "weekly_load_increase"),
-    corridor: weekCorridor(monday, core, today, first),
+    corridor: weekCorridor(monday, [...first.baseline, ...core], today, first.first),
     sprint: sprintDose(monday, core, today),
     matches: rows.filter((r) => r.type === "match" && r.status !== "cancelled").map((r) => ({ date: r.date, minutes: r.match_minutes })),
     plannedLoad: weekSessions

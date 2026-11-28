@@ -1,6 +1,6 @@
 import "server-only";
 import { addDays, loadZone, projectedAcwr, type IsoDate } from "@/core/load";
-import { firstDataDate } from "@/features/today/metrics";
+import { loadStart } from "@/features/today/metrics";
 import { best1rm, type GymSet } from "@/features/gym/logic";
 import { loadSessions, toCoreSession } from "@/features/sessions/data";
 import type { createClient } from "@/lib/supabase/server";
@@ -55,12 +55,12 @@ export async function getReviewData(supabase: Supabase, userId: string, kind: Re
       .lt("sessions.date", to)
       .limit(1000),
     supabase.from("goal_tests").select("test_key, value, date").eq("user_id", userId).eq("status", "done").gte("date", from).lt("date", to),
-    firstDataDate(supabase, userId),
+    loadStart(supabase, userId),
   ]);
 
   const sessions = rows.map((r) => ({ ...toCoreSession(r), adjusted: r.adjustment != null && r.adjustment !== "raise" }));
   const end = addDays(to, -1) < today ? addDays(to, -1) : today;
-  const zone = loadZone(projectedAcwr(sessions, end, today, first));
+  const zone = loadZone(projectedAcwr([...first.baseline, ...sessions], end, today, first.first));
   const stats = reviewStats(sessions, (checkins ?? []).map((c) => c.date), from, to, today, zone);
 
   // Bestwerte: bestes 1RM im Zeitraum über dem besten davor (erstes Mal zählt nicht).
