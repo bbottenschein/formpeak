@@ -11,6 +11,7 @@ import { getConsistency, getReviewData, previousMonthStart } from "@/features/re
 import { ReviewCard } from "@/features/review/review-card";
 import { PainList } from "@/features/today/pain-list";
 import { LoadCorridor } from "@/features/ui/load-corridor";
+import { getSeasonWeek } from "@/features/season/queries";
 import { getGoal, getGoalWithTests } from "@/features/goals/queries";
 import { testSchedule } from "@/features/goals/progress";
 import { getOffseason } from "@/features/offseason/queries";
@@ -116,7 +117,11 @@ export default async function StartPage() {
   const openIds = new Set(openToday.map((s) => s.id));
   const matchDates = week.days.flatMap((d) => d.sessions).filter((s) => s.type === "match" && s.status !== "cancelled").map((s) => s.date);
   const md = matchdayContext(today, matchDates);
-  const restPhase = off ? offseasonWeek(off.phase, today).block === "recover" : false;
+  // Erholung (Off-Season), Entlastung oder Taper (Saisonplan): keine Hinweise auf „mehr Reize“.
+  const seasonW = off ? null : await getSeasonWeek(supabase, user.id, today);
+  const restPhase = off
+    ? offseasonWeek(off.phase, today).block === "recover" || offseasonWeek(off.phase, today).deload
+    : Boolean(seasonW?.deload || seasonW?.taper);
   const routine = suggestRoutine({
     goalType: goal?.type ?? null,
     light: metrics.light,

@@ -2,6 +2,7 @@ import { LOAD_CONFIG, type LoadConfig } from "./config";
 import { addDays, dateRange, weekdayOf, type IsoDate } from "./dates";
 import { matchdayContext } from "./matchday";
 import type { OffseasonWeek } from "./offseason";
+import { seasonLoadFactor, type SeasonWeek } from "./season";
 import { plannedLoad } from "./session-load";
 import { weeklyLoad } from "./weekly-load";
 import type { Session, TrafficLight } from "./types";
@@ -226,6 +227,8 @@ export interface PlanCheckContext {
   today: IsoDate;
   /** Off-Season: Abschnitt der Woche (Ruhetage, Entlastung, Pflichtinhalte). */
   offseason?: OffseasonWeek;
+  /** Saisonplanung: Entlastungswoche in der Season, Taper vor dem ersten Pflichtspiel. */
+  season?: SeasonWeek | null;
 }
 
 /** Benötigte Ruhetage: 1, in der Off-Season 2 (höchstens 7 − gewählte Einheiten). */
@@ -240,8 +243,9 @@ export function requiredFocus(ctx: Pick<PlanCheckContext, "offseason" | "maxMain
 }
 
 /** Obergrenze der Wochenlast relativ zum Vergleichswert (Entlastungswoche: −30 %). */
-function loadFactor(ctx: PlanCheckContext, config: LoadConfig): number {
-  return ctx.offseason?.deload ? config.offseason.deloadFactor : 1 + config.planning.maxWeeklyIncrease;
+export function loadFactor(ctx: Pick<PlanCheckContext, "offseason" | "season">, config: LoadConfig = LOAD_CONFIG): number {
+  if (ctx.offseason?.deload) return config.offseason.deloadFactor;
+  return seasonLoadFactor(ctx.season ?? null, config) ?? 1 + config.planning.maxWeeklyIncrease;
 }
 
 function unitAsSession(u: PlanUnit, i: number): Session {
@@ -318,8 +322,8 @@ export function validatePlan(units: PlanUnit[], ctx: PlanCheckContext, config: L
   const ratio = reference > 0 ? (existing + plan) / reference : 0;
   if (plan > 0 && reference > 0 && ratio > loadFactor(ctx, config) + 1e-9) {
     out.push(
-      ctx.offseason?.deload
-        ? { code: "deload_too_high", maxPercent: Math.round(config.offseason.deloadFactor * 100) }
+      loadFactor(ctx, config) < 1
+        ? { code: "deload_too_high", maxPercent: Math.round(loadFactor(ctx, config) * 100) }
         : {
             code: "weekly_load_increase",
             percent: Math.round((ratio - 1) * 100),

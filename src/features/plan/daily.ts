@@ -17,6 +17,7 @@ import type { GoalData } from "@/features/goals/queries";
 import { getOffseason } from "@/features/offseason/queries";
 import { isOpenSuggestion, loadSessions, toCoreSession } from "@/features/sessions/data";
 import { loadStart } from "@/features/today/metrics";
+import { getSeasonWeek } from "@/features/season/queries";
 import { hasAnthropicKey } from "@/lib/env.server";
 import type { Translate } from "@/lib/i18n/translate";
 import type { createClient } from "@/lib/supabase/server";
@@ -108,7 +109,10 @@ export async function adjustTodayPlan(input: {
       light: metrics.light,
       readiness: metrics.readiness,
       hasPain: painSpots.length > 0,
-      restPhase: off ? offseasonWeek(off.phase, today).block === "recover" : false,
+      // Keine Erhöhung in Erholungs-, Entlastungs- oder Taper-Wochen.
+      restPhase: off
+        ? offseasonWeek(off.phase, today).block === "recover" || offseasonWeek(off.phase, today).deload
+        : await getSeasonWeek(supabase, userId, today).then((w) => Boolean(w?.deload || w?.taper)),
       projectedAcwr: projectedAcwr(core, sunday, today, first),
       projectedWith: (extra) => projectedAcwr([...core, extraSession(extra)], sunday, today, first),
     });

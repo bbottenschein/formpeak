@@ -77,6 +77,14 @@ export const LOAD_CONFIG = {
     compensationMaxMinutes: 30,
     compensationMaxRpe: 8,
   },
+  /** Saisonplanung (docs/MASSNAHMEN.md P4): Vorbereitung → Season mit Entlastung → Pause. */
+  season: {
+    /** In der Season jede n-te Woche Entlastung (Zusatzeinheiten −30 %, Intensität bleibt). */
+    deloadEvery: 4,
+    deloadFactor: 0.7,
+    /** Letzte Woche der Vorbereitung vor dem ersten Pflichtspiel: Umfang runter, frisch ins Spiel. */
+    taperFactor: 0.7,
+  },
   /** Off-Season (Pause ohne Teamtraining/Spiele), SPEC 7.3. */
   offseason: {
     /** Abschnitt „Erholen“: nur locker. */

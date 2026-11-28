@@ -1663,5 +1663,32 @@
     "saving": "Wird eingerichtet …",
     "goalEyebrow": "Letzter Schritt: dein Ziel",
     "error": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+  },
+  "season": {
+    "title": "Saisonplan",
+    "info": "Mit Saisonplan steuert die App über die ganze Saison: In der Vorbereitung steigert sie Woche für Woche, in der letzten Woche vor dem ersten Pflichtspiel fährt sie den Umfang runter (Taper), damit du frisch ins Spiel gehst. In der Season ist jede 4. Woche eine Entlastungswoche mit etwa 30 % weniger Zusatzeinheiten – Intensität bleibt, Erholung holt auf. Winter- und Sommerpause laufen als Off-Season.",
+    "none": "Noch kein Saisonplan – trag das erste Pflichtspiel ein, dann plant die App Entlastungswochen ein.",
+    "startsOn": "Startet am {date}",
+    "preseasonLine": "Vorbereitung · Woche {week} von {total} · noch {weeks} Wo. bis zum ersten Spiel",
+    "preseasonOpen": "Vorbereitung · Woche {week}",
+    "taperLine": "Vorbereitung · Woche {week} · Taper vor dem ersten Spiel",
+    "seasonLine": "Season · Woche {week} · Entlastung in {next} Wo.",
+    "deloadLine": "Season · Woche {week} · Entlastungswoche",
+    "prePart": "Vorbereitung ab {from}",
+    "firstMatchPart": "1. Pflichtspiel {date}",
+    "endPart": "Season bis {date}",
+    "preseasonStart": "Vorbereitung ab",
+    "firstMatch": "Erstes Pflichtspiel",
+    "seasonEnd": "Season bis (optional)",
+    "edit": "Saisonplan ändern",
+    "save": "Saisonplan speichern",
+    "saving": "Wird gespeichert …",
+    "errorInvalid": "Bitte mindestens das erste Pflichtspiel als Datum angeben.",
+    "errorOrder": "Die Vorbereitung muss vor dem ersten Pflichtspiel beginnen.",
+    "errorSave": "Konnte nicht gespeichert werden.",
+    "rulesFocus": {
+      "taper": "Letzte Woche vor dem ersten Pflichtspiel: weniger Umfang, kurz und knackig – frisch ins Spiel.",
+      "deload": "Entlastungswoche: weniger Sätze und kürzere Einheiten, damit die Erholung aufholt."
+    }
   }
 }

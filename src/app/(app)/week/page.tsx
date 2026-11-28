@@ -15,6 +15,8 @@ import { WeekView } from "@/features/week/week-view";
 import { addDays, userToday } from "@/lib/date";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { getSeasonWeek } from "@/features/season/queries";
+import { seasonLine } from "@/features/season/season-status";
 
 export const metadata: Metadata = { title: "Woche" };
 // Server Actions dieser Seite (Wochenplan mit KI) dürfen länger laufen.
@@ -38,6 +40,8 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
     createClient().then((sb) => getOffseason(sb, user.id, firstDay > addDays(monday, 6) ? monday : firstDay)),
   ]);
   const frame = off?.frame ?? seasonFrame;
+  // Saisonwoche (P4) für die Zeile unter dem Titel.
+  const seasonW = off ? null : await createClient().then((sb) => getSeasonWeek(sb, user.id, firstDay > addDays(monday, 6) ? monday : firstDay));
   const extraPlanned = week.days
     .flatMap((d) => d.sessions)
     .filter((s) => !s.is_fixture && s.status !== "cancelled" && s.type !== "mobility" && s.type !== "recovery").length;
@@ -47,6 +51,7 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
     <section className="flex flex-col gap-4">
       <h1 className="text-4xl font-bold">{t("week.title")}</h1>
       {off && <OffseasonStatus off={off} date={firstDay > addDays(monday, 6) ? monday : firstDay} t={t} />}
+      {!off && seasonW && <p className="font-display text-lg font-semibold uppercase tracking-wide text-muted">{seasonLine(seasonW, t)}</p>}
       {plannable && (!plan || plan.status !== "ready") && <PlanAutoStart key={monday} weekStart={monday} status={autoStartStatus(plan)} />}
       {/* Kopf in einer Zeile: Wochenfokus und Stand der Zusatzeinheiten (docs/MASSNAHMEN.md 5.4). */}
       {(plan?.status === "ready" && plan.focus) || (frame && frame.extraSessionsPerWeek > 0) ? (

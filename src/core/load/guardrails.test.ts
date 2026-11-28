@@ -406,3 +406,32 @@ describe("Ausgleich nach Spielminuten (P1)", () => {
     expect(doubleWeek.reasons).toEqual(["md_plus_1"]);
   });
 });
+
+describe("Saisonplanung – Entlastung in der Season und Taper", () => {
+  // Vorwoche (ohne Fußball): 2 × 60 min RPE 6 = 720 Load-Punkte; Woche ab 30.11. mit Gym Mo + Mi.
+  const prev = [session({ date: "2026-11-23", durationMin: 60, rpe: 6 }), session({ date: "2026-11-25", durationMin: 60, rpe: 6 })];
+  const ctx = (season: PlanCheckContext["season"]): PlanCheckContext => ({
+    allowances: dayAllowances(input({ sessions: prev, availableWeekdays: [1, 3] })),
+    sessions: prev,
+    maxMainUnits: 2,
+    today: MONDAY,
+    season,
+  });
+  const plan = [unit("2026-11-30", { durationMin: 60, targetRpe: 6 }), unit("2026-12-02", { durationMin: 60, targetRpe: 6 })];
+  const normal = { kind: "season" as const, week: 3, totalWeeks: null, deload: false, taper: false, weeksToFirstMatch: null };
+
+  it("normale Season-Woche: gleiche Last erlaubt", () => {
+    expect(validatePlan(plan, ctx(normal)).map((v) => v.code)).toEqual([]);
+  });
+
+  it("Entlastungswoche: höchstens 70 % (720 × 0,7 = 504)", () => {
+    expect(validatePlan(plan, ctx({ ...normal, week: 4, deload: true }))).toContainEqual({ code: "deload_too_high", maxPercent: 70 });
+    const light = plan.map((u) => ({ ...u, durationMin: 40 })); // 2 × 40 × 6 = 480
+    expect(validatePlan(light, ctx({ ...normal, week: 4, deload: true })).map((v) => v.code)).toEqual([]);
+  });
+
+  it("Taper vor dem ersten Pflichtspiel: ebenfalls höchstens 70 %", () => {
+    const taper = { kind: "preseason" as const, week: 5, totalWeeks: 5, deload: false, taper: true, weeksToFirstMatch: 1 };
+    expect(validatePlan(plan, ctx(taper)).map((v) => v.code)).toContain("deload_too_high");
+  });
+});

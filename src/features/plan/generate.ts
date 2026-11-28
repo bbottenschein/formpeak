@@ -5,7 +5,6 @@ import {
   enforcePlan,
   matchdayContext,
   matchdayLabel,
-  LOAD_CONFIG,
   offseasonWeek,
   requiredFocus,
   requiredRestDays,
@@ -15,11 +14,13 @@ import {
   type PlanCheckContext,
   sprintDose,
   weekCorridor,
+  loadFactor,
 } from "@/core/load";
 import type { GoalData } from "@/features/goals/queries";
 import { ensureFixtures, isOpenSuggestion, loadSessions, toCoreSession, type SessionRow } from "@/features/sessions/data";
 import { ROUTINES } from "@/features/today/routines";
 import { loadStart } from "@/features/today/metrics";
+import { getSeasonWeek } from "@/features/season/queries";
 import { hasAnthropicKey } from "@/lib/env.server";
 import type { Translate } from "@/lib/i18n/translate";
 import type { createClient } from "@/lib/supabase/server";
@@ -231,6 +232,8 @@ export async function planWeek(input: PlanWeekInput): Promise<boolean> {
   const firstDay = weekStart > today ? weekStart : today;
   const off = await getOffseason(supabase, userId, firstDay);
   const offWeek = off ? offseasonWeek(off.phase, firstDay) : undefined;
+  // Saisonplanung (P4): Entlastungswoche in der Season, Taper vor dem ersten Pflichtspiel.
+  const seasonW = off ? null : await getSeasonWeek(supabase, userId, firstDay);
   const frame = off?.frame ?? goal.frame;
   if ((!goal.goal && !off) || !frame) return false;
   if (!(await claimWeek(supabase, userId, weekStart, Boolean(input.force)))) return false;
@@ -254,9 +257,9 @@ export async function planWeek(input: PlanWeekInput): Promise<boolean> {
       todayLight: today >= weekStart && today <= sunday ? light : undefined,
       offseason: offWeek,
     });
-    const ctx: PlanCheckContext = { allowances, sessions, maxMainUnits: frame.extraSessionsPerWeek, today, offseason: offWeek };
+    const ctx: PlanCheckContext = { allowances, sessions, maxMainUnits: frame.extraSessionsPerWeek, today, offseason: offWeek, season: seasonW };
     const { existing, reference } = weekLoads([], ctx);
-    const factor = offWeek?.deload ? LOAD_CONFIG.offseason.deloadFactor : 1 + LOAD_CONFIG.planning.maxWeeklyIncrease;
+    const factor = loadFactor(ctx);
     const budget = reference > 0 ? Math.max(0, Math.round(reference * factor - existing)) : null;
 
     let result: WeekPlanResult | null = null;
@@ -313,6 +316,16 @@ export async function planWeek(input: PlanWeekInput): Promise<boolean> {
             }
           : null,
         saison_wochenlast_au: off ? await seasonWeekLoad(supabase, userId) : null,
+        saisonphase: seasonW
+          ? {
+              phase: seasonW.kind === "preseason" ? "vorbereitung" : "saison",
+              woche: seasonW.week,
+              wochen_gesamt: seasonW.totalWeeks,
+              entlastungswoche: seasonW.deload,
+              taper_vor_erstem_pflichtspiel: seasonW.taper,
+              wochen_bis_erstes_pflichtspiel: seasonW.weeksToFirstMatch,
+            }
+          : null,
         ruhetage: requiredRestDays(ctx),
         pflichtinhalte: requiredFocus(ctx),
         load_korridor: await loadStart(supabase, userId).then((s) => ({ ohne_plan: weekCorridor(weekStart, [...s.baseline, ...sessions], today, s.first).zone })),
@@ -358,7 +371,11 @@ export async function planWeek(input: PlanWeekInput): Promise<boolean> {
       });
       const focus = offWeek
         ? t(`offseason.rulesFocus.${offWeek.deload ? "deload" : offWeek.block}`)
-        : goal.goal!.focuses.length > 1
+        : seasonW?.taper
+          ? t("season.rulesFocus.taper")
+          : seasonW?.deload
+            ? t("season.rulesFocus.deload")
+            : goal.goal!.focuses.length > 1
           ? t("plan.rulesFocusMulti", { list: goal.goal!.focuses.map((f) => t(`goal.types.${f}`)).join(" + ") })
           : t(`plan.rulesFocus.${goal.goal!.type}`);
       result = { source: "rules", focus, sessions: rulesToSessions(items, t, library) };

@@ -229,3 +229,22 @@ Umsetzung von `docs/MASSNAHMEN.md` 4.6.
 - Migration `20261212000000_onboarding.sql` (`profiles.onboarded_at`, `baseline_weekly_load`,
   `baseline_until`; bestehende Konten werden auf „eingerichtet“ gesetzt).
 - Demo: `scripts/seed-demo.mjs` legt zusätzlich `neu@test.local` (ohne Daten) für den Einstieg an.
+
+## Saisonplanung (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` P4 (und der Rest von 1.3).
+
+- **Saisonplan** unter Ziel → Trainingsvolumen: Vorbereitung ab (optional, Vorschlag: Tag nach der
+  Off-Season), erstes Pflichtspiel, Season bis (optional). Gespeichert als Phasen `preseason` und
+  `season` in `season_phases` (Pausen bleiben `break` = Off-Season); laufende Wochenpläne werden neu
+  erstellt.
+- **Regeln** (`src/core/load/season.ts`): Vorbereitung Woche für Woche; die letzte Woche vor dem
+  ersten Pflichtspiel ist ein **Taper** (Wochenlast höchstens 70 % der Vergleichswoche). In der
+  Season ist **jede 4. Woche Entlastung** (ebenfalls höchstens 70 %, Intensität bleibt). Gilt für
+  KI- und Regel-Plan (`loadFactor`), die KI bekommt die Saisonphase mit.
+- In Entlastungs- und Taper-Wochen gibt es keine Erhöhung nach dem Check-in und keine Hinweise auf
+  „mehr Reize“ (auch nicht in Entlastungswochen der Off-Season).
+- Anzeige: Zeile im Kalender („Season · Woche 7 · Entlastung in 1 Wo.“ / „Entlastungswoche“ /
+  „Vorbereitung · Woche 3 von 5 · noch 3 Wo. bis zum ersten Spiel“ / „Taper vor dem ersten Spiel“),
+  Karte unter Ziel, Wochenfokus des Regel-Plans.
+- Keine Migration nötig (`season_phases` hatte die Phasen schon).

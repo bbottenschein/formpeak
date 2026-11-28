@@ -9,6 +9,8 @@ import { ProgressTrends } from "@/features/goals/progress-trends";
 import { getConsistency } from "@/features/review/queries";
 import { computeTodayWithTrend } from "@/features/today/metrics";
 import { PatternsCard } from "@/features/value/patterns-card";
+import { SeasonCard } from "@/features/season/season-card";
+import { getSeasonPhases } from "@/features/season/queries";
 import { getRatedMatches } from "@/features/value/queries";
 import { archiveIfEnded, getArchive } from "@/features/goals/lifecycle";
 import { getGoal, getGoalWithTests } from "@/features/goals/queries";
@@ -32,7 +34,7 @@ export default async function GoalsPage() {
   const today = userToday(user.timezone);
   const supabase = await createClient();
   await archiveIfEnded(supabase, user.id, today);
-  const [{ goal, frame }, { tests }, off, archive, { data: meta }, { trend }, consistency, rated] = await Promise.all([
+  const [{ goal, frame }, { tests }, off, archive, { data: meta }, { trend }, consistency, rated, seasonPhases, { data: lastBreak }] = await Promise.all([
     getGoal(user.id),
     getGoalWithTests(user.id),
     getOffseason(supabase, user.id, today),
@@ -41,6 +43,8 @@ export default async function GoalsPage() {
     computeTodayWithTrend(user.id, today, 28),
     getConsistency(supabase, user.id, today),
     getRatedMatches(supabase, user.id, today),
+    getSeasonPhases(supabase, user.id),
+    supabase.from("season_phases").select("ends_on").eq("user_id", user.id).eq("kind", "break").order("starts_on", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   if (!goal) {
@@ -88,6 +92,7 @@ export default async function GoalsPage() {
         </div>
         <ModeToggle offseason={Boolean(off)} />
         <FrameCard frame={frame} off={off} today={today} t={t} />
+        <SeasonCard phases={seasonPhases} today={today} breakEnd={lastBreak?.ends_on ?? null} t={t} />
       </div>
 
       <div className="flex flex-col gap-3">

@@ -22,6 +22,8 @@ Umgesetzt (28.11.2026, Schritt 6): **4.5** („+“ als Schnell-Blatt, Coach als
 Umgesetzt (28.11.2026, Schritt 7): **4.3** (Feedback aus der Push mit einem Tipp), **4.4** (Push-Konzept),
 **2.4** (Run-Modus), **2.5** (Abschluss nach dem Training).
 Umgesetzt (28.11.2026, Schritt 8): **4.6** (Onboarding mit Startwert gegen den Kaltstart).
+Umgesetzt (28.11.2026, Schritt 9): **P4** (Saisonplan: Vorbereitung mit Taper, Entlastungswoche jede 4. Season-Woche) –
+damit auch der offene Rest von **1.3**.
 
 ## Entschieden (Q&A 28.11.2026)
 
