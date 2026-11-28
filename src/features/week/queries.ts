@@ -43,6 +43,8 @@ export interface WeekData {
   corridor: WeekCorridor;
   /** Läufe nahe Höchstgeschwindigkeit in dieser Woche (docs/MASSNAHMEN.md S1). */
   sprint: SprintDose;
+  /** Spiele rund um die Woche mit Spielminuten (Ausgleich nach Spielminuten, P1). */
+  matches: { date: string; minutes: number | null }[];
   hasSeries: boolean;
 }
 
@@ -115,6 +117,7 @@ export async function getWeek(
     hints: weekHints(monday, core, today).filter((h) => h.code !== "weekly_load_increase"),
     corridor: weekCorridor(monday, core, today, first),
     sprint: sprintDose(monday, core, today),
+    matches: rows.filter((r) => r.type === "match" && r.status !== "cancelled").map((r) => ({ date: r.date, minutes: r.match_minutes })),
     plannedLoad: weekSessions
       .filter((s) => s.status !== "cancelled")
       .reduce((sum, s) => sum + plannedLoad(s), 0),

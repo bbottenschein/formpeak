@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { corridorHint, matchdayContext, mondayOf, offseasonWeek, releaseToday, type AdjustReason } from "@/core/load";
+import { addDays, corridorHint, matchdayContext, mondayOf, needsCompensation, offseasonWeek, releaseToday, type AdjustReason } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
 import { getCheckinStatus } from "@/features/checkin/queries";
 import { getGoal, getGoalWithTests } from "@/features/goals/queries";
@@ -101,6 +101,7 @@ export default async function TodayPage() {
     hasTrainingToday: todaySessions.some((s) => s.type === "training"),
     now: nowTime,
     restPhase,
+    compensation: needsCompensation(week.matches.find((m) => m.date === addDays(today, -1))?.minutes),
   });
   // Freigabe heute aus Ampel und Anpassungen (docs/MASSNAHMEN.md 1.5).
   const release = releaseToday(
@@ -159,6 +160,7 @@ export default async function TodayPage() {
             <QuickFeedback
               key={s.id}
               sessionId={s.id}
+              isMatch={s.type === "match"}
               title={t(`sessionTypes.${s.type}`)}
               meta={[s.start_time?.slice(0, 5), t("common.minutes", { value: s.duration_min })].filter(Boolean).join(" · ")}
             />

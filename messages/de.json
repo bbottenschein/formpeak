@@ -445,7 +445,9 @@
     "feedbackTitle": "Wie war's?",
     "feedbackBody": "{type}: kurz die Intensität (RPE) eintragen – dauert 5 Sekunden.",
     "morningPlan": "Heute: {plan}. Kurz einchecken – dann passt die App den Plan an dich an.",
-    "morningRest": "Heute ist frei. Kurz einchecken – 30 Sekunden."
+    "morningRest": "Heute ist frei. Kurz einchecken – 30 Sekunden.",
+    "briefingTitle": "Deine Woche steht",
+    "briefingBody": "Kurz drüberschauen und bestätigen – dauert 10 Sekunden."
   },
   "settings": {
     "title": "Einstellungen",
@@ -474,7 +476,8 @@
     "install": "App installieren",
     "installHint": "Am Handy: im Browser-Menü „Zum Startbildschirm hinzufügen“ (iPhone: Teilen → Zum Home-Bildschirm). Dann startet die App wie eine normale App.",
     "feedbackReminder": "Feedback nach Einheiten",
-    "feedbackReminderHint": "2 Stunden nach dem Ende, wenn noch kein Feedback da ist"
+    "feedbackReminderHint": "2 Stunden nach dem Ende, wenn noch kein Feedback da ist",
+    "briefingReminder": "Wochen-Briefing (sonntags)"
   },
   "overview": {
     "readiness": "Readiness",
@@ -501,7 +504,8 @@
     "feedbackHint": "Wie hart war es? 0 = ganz leicht, 10 = maximal. Details auf der Einheit.",
     "feedbackSaved": "Gespeichert",
     "feedbackDetails": "Details",
-    "rpeHint": "Wie anstrengend? 0–10"
+    "rpeHint": "Wie anstrengend? 0–10",
+    "minutesHint": "Wie lange hast du gespielt? (Minuten)"
   },
   "profile": {
     "title": "Profil",
@@ -1020,7 +1024,8 @@
       "strength_full": "Freier, grüner Tag – Zeit für Krafttraining.",
       "activation_md": "10 Minuten am Morgen wecken Muskeln und Nerven, ohne zu ermüden. Das richtige Warm-up macht ihr vor dem Anpfiff mit dem Team.",
       "pre_training": "Kurz vor dem Teamtraining: Leiste, Rumpf und Gleichgewicht. Solche Programme senken nachweislich das Risiko für Leisten- und Bänderverletzungen.",
-      "sprint_dose": "Kurze, maximale Sprints mit voller Pause schützen die hintere Oberschenkelmuskulatur und halten dich schnell."
+      "sprint_dose": "Kurze, maximale Sprints mit voller Pause schützen die hintere Oberschenkelmuskulatur und halten dich schnell.",
+      "compensation": "Du hast gestern wenig gespielt. Ein kurzer Ausgleich mit Sprints und Intervallen holt den Reiz nach, den die Startelf im Spiel hatte – so verlierst du keine Form."
     },
     "tips": {
       "pain_red": "Eine Schmerzstelle ist auf Rot. Lass das bitte von einer Ärztin oder einem Physio anschauen, bevor du intensiv trainierst.",
@@ -1045,7 +1050,8 @@
       "strength_full": "Kraft Ganzkörper",
       "activation_md": "Matchday-Aktivierung",
       "pre_training": "Prävention vor dem Training",
-      "sprint_dose": "Sprint-Dosis"
+      "sprint_dose": "Sprint-Dosis",
+      "compensation": "Ausgleichstraining"
     },
     "exercises": {
       "hip_flexor_stretch": "Hüftbeuger-Dehnung im Ausfallschritt",
@@ -1075,7 +1081,8 @@
       "squat": "Kniebeuge",
       "rdl": "Rumänisches Kreuzheben",
       "split_squat": "Bulgarian Split Squat",
-      "pull_up_row": "Klimmzug oder Rudern"
+      "pull_up_row": "Klimmzug oder Rudern",
+      "interval_15_15": "15 s schnell, 15 s locker traben – zwei Blöcke à 6 Minuten, 3 Minuten Pause dazwischen"
     },
     "reps": {
       "5_per_side": "5 je Seite",
@@ -1099,7 +1106,8 @@
       "3x8": "3 × 8",
       "2x20m": "2 × 20 m",
       "2x20s_per_side": "2 × 20 s pro Seite",
-      "4x20m": "4 × 20 m"
+      "4x20m": "4 × 20 m",
+      "2x6min": "2 × 6 min"
     },
     "seconds": "{value} s",
     "minutes": "{value} min",
@@ -1233,7 +1241,8 @@
       "strength_full": "Spielferner Tag – genug Abstand zum Spiel für schwere Beinübungen.",
       "activation_md": "Kurz aktivieren am Spieltag, ohne zu ermüden.",
       "pre_training": "Kurze Prävention für Leiste, Rumpf und Gleichgewicht vor dem Teamtraining.",
-      "sprint_dose": "Kurze, maximale Sprints für die wöchentliche Sprint-Dosis."
+      "sprint_dose": "Kurze, maximale Sprints für die wöchentliche Sprint-Dosis.",
+      "compensation": "Ausgleich nach wenig Spielzeit: Sprints und Intervalle."
     },
     "how": {
       "hip_flexor_stretch": "Im tiefen Ausfallschritt das Becken nach vorn schieben, bis du vorne an der Hüfte des hinteren Beins ziehst.",
@@ -1500,7 +1509,8 @@
       "planned": "Erholung ist Teil des Plans",
       "offseason_recover": "Erholungsphase"
     },
-    "optional": "Wenn du magst: {title} · {minutes} min"
+    "optional": "Wenn du magst: {title} · {minutes} min",
+    "compensationTitle": "Ausgleich nach dem Spiel"
   },
   "balance": {
     "title": "Deine Bilanz",
@@ -1548,5 +1558,16 @@
     "missingTip": "Dir fehlt diese Woche noch ein Sprintreiz. Eine kurze Einheit reicht – mit frischen Beinen.",
     "cardTitle": "Sprint-Dosis",
     "cardWhy": "Kurze, maximale Sprints mit voller Pause. Nicht ermüdet sprinten – lieber einen Lauf weniger."
+  },
+  "briefing": {
+    "title": "Wochen-Briefing",
+    "lastWeek": "Letzte Woche",
+    "nextWeek": "Woche ab {from}",
+    "done": "{done}/{planned} Einheiten erledigt",
+    "sprint": "Sprint-Dosis {count} von {target} geplant",
+    "confirm": "Passt so",
+    "confirming": "Wird bestätigt …",
+    "change": "Ändern",
+    "info": "Einmal pro Woche: ein Satz zur letzten Woche und deine kommende Woche auf einen Blick – Termine, Plan, Load-Korridor und Sprint-Dosis. Stimmt etwas nicht (Spiel verlegt, keine Zeit), ändere es jetzt, dann passt der Plan die ganze Woche."
   }
 }

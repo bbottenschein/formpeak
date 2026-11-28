@@ -47,3 +47,22 @@ export async function ensureWeekPlan(weekStart: string) {
 export async function replanWeek(weekStart: string) {
   await run(weekStart, true);
 }
+
+/** Sonntags-Briefing: Plan der Woche mit einem Tipp bestätigen (docs/MASSNAHMEN.md C1). */
+export async function confirmWeek(weekStart: string): Promise<{ ok: boolean }> {
+  if (!isMonday(weekStart)) return { ok: false };
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("week_plans")
+    .update({ confirmed_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .eq("week_start", weekStart)
+    .eq("status", "ready");
+  if (error) {
+    console.error("[plan] Woche nicht bestätigt", error.message);
+    return { ok: false };
+  }
+  revalidatePath("/");
+  return { ok: true };
+}

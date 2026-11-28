@@ -72,6 +72,10 @@ export const LOAD_CONFIG = {
     /** Sprint-Dosis: Läufe nahe Höchstgeschwindigkeit pro Woche (Spiel ab 45 min zählt als einer). */
     sprintDosePerWeek: 2,
     matchMinutesForSprintDose: 45,
+    /** Ausgleich nach Spielminuten (P1): unter so vielen Minuten gibt es an MD+1 einen Ausgleichsreiz statt nur Recovery. */
+    compensationBelowMinutes: 45,
+    compensationMaxMinutes: 30,
+    compensationMaxRpe: 8,
   },
   /** Off-Season (Pause ohne Teamtraining/Spiele), SPEC 7.3. */
   offseason: {

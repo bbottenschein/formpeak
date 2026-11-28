@@ -12,6 +12,8 @@ Umgesetzt (28.11.2026, Schritt 3): **1.2** (tägliche Anpassung auch nach oben),
 (KI-Wochenplan zielt in den Korridor; Deload in der Season fehlt noch – dafür braucht es den
 Saisonstart, siehe P4), **1.4** (Begründung „Heute mehr“ im Info), **1.5** (Freigabe heute),
 **S1** (Sprint-Dosis in Kalender, Heute, Wochenplan und Bilanz).
+Umgesetzt (28.11.2026, Schritt 4): **P1** (Ausgleich nach Spielminuten), **C1** / 2.3 (Sonntags-Briefing
+mit Bestätigung und Push).
 
 ## Entschieden (Q&A 28.11.2026)
 
@@ -133,7 +135,7 @@ Apple Health (Puls) und FitDays (Gewicht) per Kurzbefehl, Trainer-Modus.
 1. ~~**0.1–0.3** Messung~~ (erledigt 28.11.2026)
 2. ~~**2.1, 1.1, 4.2** Tagesinhalt, Korridor, kurzer Check-in~~ (erledigt 28.11.2026)
 3. ~~**1.2–1.5 + S1** Steuern in beide Richtungen mit Sprint-Dosis~~ (erledigt 28.11.2026, Deload in der Season offen)
-4. **P1, C1** Ausgleich nach Spielminuten, Sonntags-Briefing (2.3).
+4. ~~**P1, C1** Ausgleich nach Spielminuten, Sonntags-Briefing (2.3)~~ (erledigt 28.11.2026)
 5. **4.1, 3.1, 5.x** Startbildschirm, Progress, Sprache.
 6. **P2, B2** Spielplan-Import, eigene Muster.
 7. **4.3, 4.4, 2.4, 2.5** Nutzung und Training.

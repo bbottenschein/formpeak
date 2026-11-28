@@ -45,6 +45,7 @@ const settingsSchema = z.object({
   morningReminder: time,
   pushMorning: z.boolean(),
   pushFeedback: z.boolean(),
+  pushBriefing: z.boolean(),
 });
 
 export type SettingsState = { error?: string; ok?: boolean };
@@ -59,6 +60,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     morningReminder: formData.get("morningReminder"),
     pushMorning: formData.get("pushMorning") === "on",
     pushFeedback: formData.get("pushFeedback") === "on",
+    pushBriefing: formData.get("pushBriefing") === "on",
   });
   if (!parsed.success) return { error: t("settings.errorSave") };
   const s = parsed.data;
@@ -73,6 +75,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       // Abend-Check-in gibt es nicht mehr: dessen Erinnerung bleibt aus.
       push_evening: false,
       push_feedback: s.pushFeedback,
+      push_briefing: s.pushBriefing,
     })
     .eq("id", user.id);
   if (error) {

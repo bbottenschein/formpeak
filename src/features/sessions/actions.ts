@@ -132,10 +132,14 @@ export async function deleteSession(sessionId: string) {
   redirect(`/week?start=${session.date}`);
 }
 
-/** Schnelles Feedback aus der Übersicht: nur RPE, Dauer bleibt wie geplant. */
-export async function quickFeedback(sessionId: string, rpe: number): Promise<{ ok: boolean }> {
+/**
+ * Schnelles Feedback aus der Übersicht: RPE, bei Spielen dazu die Spielminuten (für Ausgleich und
+ * Sprint-Dosis). Die Dauer bleibt wie geplant.
+ */
+export async function quickFeedback(sessionId: string, rpe: number, matchMinutes: number | null = null): Promise<{ ok: boolean }> {
   const user = await getCurrentUser();
   if (!Number.isInteger(rpe) || rpe < 0 || rpe > 10) return { ok: false };
+  if (matchMinutes != null && (!Number.isInteger(matchMinutes) || matchMinutes < 0 || matchMinutes > 150)) return { ok: false };
   const session = await ownSession(sessionId, user.id);
   const today = userToday(user.timezone);
   if (!session || session.date > today || session.status === "cancelled") return { ok: false };
@@ -148,7 +152,7 @@ export async function quickFeedback(sessionId: string, rpe: number): Promise<{ o
   const supabase = await createClient();
   const { error } = await supabase
     .from("sessions")
-    .update({ status: "done", rpe, against_recommendation: against })
+    .update({ status: "done", rpe, against_recommendation: against, ...(session.type === "match" && matchMinutes != null ? { match_minutes: matchMinutes } : {}) })
     .eq("id", sessionId)
     .eq("user_id", user.id);
   if (error) {

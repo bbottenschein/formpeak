@@ -376,3 +376,33 @@ describe("findMoveDate – „Heute keine Zeit“", () => {
     expect(findMoveDate({ ...gymMo, targetRpe: 6 }, others, ctx({ maxMainUnits: 1 }), days)).toBeNull();
   });
 });
+
+describe("Ausgleich nach Spielminuten (P1)", () => {
+  // Spiel Sa 05.12., So 06.12. = MD+1 (Woche ab 30.11.).
+  const withMinutes = (minutes: number | null) =>
+    Object.fromEntries(
+      dayAllowances(input({ sessions: FIXTURES.map((s) => (s.date === "2026-12-05" ? { ...s, status: "done", matchMinutes: minutes } : s)), today: "2026-12-06" })).map((a) => [a.date, a]),
+    )["2026-12-06"];
+
+  it("unter 45 Minuten → Ausgleichsreiz an MD+1 (Lauf, ohne Unterkörperkraft, max. 30 min, RPE 8)", () => {
+    expect(withMinutes(20)).toMatchObject({ main: true, kinds: ["run_intervals", "mobility", "recovery"], maxMinutes: 30, maxRpe: 8, lowerBody: false, reasons: ["compensation"] });
+    expect(withMinutes(44).reasons).toEqual(["compensation"]);
+    expect(withMinutes(0).reasons).toEqual(["compensation"]);
+  });
+
+  it("ab 45 Minuten oder ohne Angabe → nur Regeneration", () => {
+    expect(withMinutes(45).reasons).toEqual(["md_plus_1"]);
+    expect(withMinutes(null).reasons).toEqual(["md_plus_1"]);
+  });
+
+  it("nicht bei roter Ampel und nicht, wenn morgen wieder Spiel ist", () => {
+    const red = Object.fromEntries(
+      dayAllowances(input({ sessions: FIXTURES.map((s) => (s.date === "2026-12-05" ? { ...s, matchMinutes: 10 } : s)), today: "2026-12-06", todayLight: "red" })).map((a) => [a.date, a]),
+    )["2026-12-06"];
+    expect(red.reasons).toEqual(["light_red"]);
+    const doubleWeek = Object.fromEntries(
+      dayAllowances(input({ sessions: [...FIXTURES.map((s) => (s.date === "2026-12-05" ? { ...s, matchMinutes: 10 } : s)), match("2026-12-07")], today: "2026-12-06" })).map((a) => [a.date, a]),
+    )["2026-12-06"];
+    expect(doubleWeek.reasons).toEqual(["md_plus_1"]);
+  });
+});

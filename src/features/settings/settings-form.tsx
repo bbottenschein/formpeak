@@ -11,6 +11,7 @@ export interface SettingsValues {
   morningReminder: string;
   pushMorning: boolean;
   pushFeedback: boolean;
+  pushBriefing: boolean;
 }
 
 const TIMEZONES = ["Europe/Berlin", "Europe/Vienna", "Europe/Zurich", "Europe/London", "Europe/Madrid", "America/New_York"];
@@ -29,6 +30,12 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
             <span>{t("settings.morningReminder")}</span>
           </label>
           <input type="time" name="morningReminder" defaultValue={initial.morningReminder.slice(0, 5)} required className="input w-28 py-1.5" />
+        </div>
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+          <label className="flex items-center gap-3">
+            <input type="checkbox" name="pushBriefing" defaultChecked={initial.pushBriefing} className="size-5 accent-primary" />
+            <span>{t("settings.briefingReminder")}</span>
+          </label>
         </div>
         <div className="flex items-center justify-between gap-3 px-4 py-3.5">
           <label className="flex items-center gap-3">

@@ -142,3 +142,20 @@ Umsetzung von `docs/MASSNAHMEN.md` 1.2–1.5 und S1.
   Unterlast bewusst aus.
 - **Bilanz:** Erhöhungen werden getrennt von Bremsungen gezählt, dazu Wochen mit Sprint-Dosis.
 - „AU“ heißt in der Oberfläche jetzt „Load-Punkte“ (Anstrengung 0–10 × Minuten).
+
+## Ausgleich nach Spielminuten, Sonntags-Briefing (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` P1 und C1.
+
+- **Spielminuten im Schnell-Feedback:** Bei Spielen zuerst „Wie lange hast du gespielt?“
+  (0–90 in 15er-Schritten), dann die Anstrengung.
+- **Ausgleich nach Spielminuten:** Unter 45 Minuten (Bank, Kurzeinsatz) erlaubt die Regel an MD+1
+  statt nur Regeneration einen kurzen Ausgleichsreiz (Lauf/Intervalle, höchstens 30 min, RPE 8,
+  ohne Unterkörperkraft; nicht bei roter Ampel, nicht vor dem nächsten Spiel; `needsCompensation`
+  in `src/core/load/guardrails.ts`). Heute zeigt dann „Ausgleich nach dem Spiel“ mit einer
+  25-Minuten-Einheit (Sprints, 15/15-Intervalle). Ohne Angabe gilt ein Spiel als voll gespielt.
+- **Sonntags-Briefing:** sonntags (für die kommende Woche) und montags (falls noch offen) auf Home:
+  ein Satz zur letzten Woche, die kommende Woche als Leiste, Wochenfokus, Load-Korridor und
+  Sprint-Dosis mit Plan, „Passt so“ oder „Ändern“. Bestätigung in `week_plans.confirmed_at`.
+  Push „Deine Woche steht“ sonntags ab 18 Uhr, in den Einstellungen abschaltbar
+  (Migration `20261210000000_week_briefing.sql`).

@@ -3,6 +3,7 @@ import { zonedParts } from "@/lib/date";
 import { getT } from "@/lib/i18n/server";
 import { claimNotification, sendPush } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { briefingPushDue } from "@/features/plan/briefing";
 import { dueFeedback, dueReminders, todayLine, type ReminderKind } from "./reminders";
 
 /**
@@ -17,7 +18,7 @@ export async function runReminders(now: Date = new Date()) {
 
   const { data: profiles, error } = await admin
     .from("profiles")
-    .select("id, timezone, locale, morning_reminder, push_morning, push_feedback")
+    .select("id, timezone, locale, morning_reminder, push_morning, push_feedback, push_briefing, briefing_time")
     .in("id", userIds);
   if (error) throw error;
 
@@ -71,6 +72,11 @@ export async function runReminders(now: Date = new Date()) {
         url: "/checkin",
         tag: `checkin-${kind}`,
       });
+    }
+
+    // Sonntags-Briefing (C1): „Deine Woche steht“ – einmal pro Sonntag.
+    if (briefingPushDue(date, time, p.briefing_time, p.push_briefing, false) && (await claimNotification(p.id, "briefing", date))) {
+      sent += await sendPush([p.id], { title: t("push.briefingTitle"), body: t("push.briefingBody"), url: "/", tag: "briefing" });
     }
 
     if (!p.push_feedback) continue;

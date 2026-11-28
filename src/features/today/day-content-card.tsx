@@ -8,6 +8,7 @@ const EYEBROW: Record<DayContent["kind"], MessageKey> = {
   matchday_pre: "day.matchdayTitle",
   matchday_post: "day.matchdayTitle",
   recovery: "day.recoveryTitle",
+  compensation: "day.compensationTitle",
   pre_training: "day.preTrainingTitle",
   rest: "day.restTitle",
 };

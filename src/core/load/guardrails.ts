@@ -19,6 +19,7 @@ export type AllowanceReason =
   | "past"
   | "matchday"
   | "md_plus_1"
+  | "compensation"
   | "md_minus_1"
   | "team_training"
   | "light_red"
@@ -62,6 +63,14 @@ const NONE: Pick<DayAllowance, "main" | "kinds" | "maxMinutes" | "maxRpe" | "low
   lowerBody: false,
 };
 
+/**
+ * Ausgleich nach Spielminuten (docs/MASSNAHMEN.md P1): Nur wenn die Spielminuten bekannt sind und
+ * unter der Schwelle liegen (Bank, Kurzeinsatz). Ohne Angabe gilt das Spiel als voll gespielt.
+ */
+export function needsCompensation(matchMinutes: number | null | undefined, config: LoadConfig = LOAD_CONFIG): boolean {
+  return matchMinutes != null && matchMinutes < config.steer.compensationBelowMinutes;
+}
+
 /** Erlaubter Rahmen pro Tag der Woche (Mo–So). */
 export function dayAllowances(input: AllowanceInput, config: LoadConfig = LOAD_CONFIG): DayAllowance[] {
   const g = config.guardrails;
@@ -83,6 +92,22 @@ export function dayAllowances(input: AllowanceInput, config: LoadConfig = LOAD_C
       (md.daysToNext == null || md.daysToNext >= p.lowerBodyLatestBeforeMatch);
     const light = date === input.today ? input.todayLight : undefined;
 
+    // Ausgleich nach Spielminuten (P1): Wer im letzten Spiel kaum gespielt hat, bekommt an MD+1
+    // statt Regeneration einen kurzen Ausgleichsreiz – ohne Unterkörperkraft, nicht vor dem nächsten Spiel.
+    if (light !== "red" && md.daysSinceLast === 1 && (md.daysToNext == null || md.daysToNext >= 2)) {
+      const minutes = active.find((s) => s.type === "match" && s.date === addDays(date, -1))?.matchMinutes;
+      if (needsCompensation(minutes, config)) {
+        return {
+          date,
+          main: true,
+          kinds: ["run_intervals", "mobility", "recovery"],
+          maxMinutes: Math.min(input.timeBudgetMin, config.steer.compensationMaxMinutes),
+          maxRpe: config.steer.compensationMaxRpe,
+          lowerBody: false,
+          reasons: ["compensation"],
+        };
+      }
+    }
     // Nur Regeneration: Ampel rot oder MD+1.
     if (light === "red" || md.daysSinceLast === 1) {
       reasons.push(light === "red" ? "light_red" : "md_plus_1");

@@ -53,4 +53,14 @@ describe("dayContent", () => {
     expect(dayContent({ ...base, md: { daysToNext: 0, daysSinceLast: 0 }, hasMatchToday: true, matchStart: "15:00" }).kind).toBe("matchday_pre");
     expect(dayContent({ ...base, md: { daysToNext: 6, daysSinceLast: 1 } }).kind).toBe("recovery");
   });
+
+  it("MD+1 nach wenig Spielzeit → Ausgleich statt Recovery (nicht bei Rot, nicht vor dem nächsten Spiel)", () => {
+    const md1 = { ...base, md: { daysToNext: 6, daysSinceLast: 1 }, compensation: true };
+    expect(dayContent(md1)).toMatchObject({ kind: "compensation", routine: { key: "compensation" } });
+    expect(dayContent({ ...md1, light: "red" }).kind).toBe("recovery");
+    expect(dayContent({ ...md1, md: { daysToNext: 1, daysSinceLast: 1 } }).kind).toBe("recovery");
+    expect(dayContent({ ...md1, compensation: false }).kind).toBe("recovery");
+    // MD+2 ist ein normaler Tag – der Ausgleich gilt nur am Tag danach.
+    expect(dayContent({ ...md1, md: { daysToNext: 5, daysSinceLast: 2 } }).kind).toBe("rest");
+  });
 });

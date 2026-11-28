@@ -4,6 +4,11 @@ import { getCurrentUser } from "@/features/auth/session";
 import { ReadinessRing } from "@/features/overview/readiness-ring";
 import { LoadTrend, ReadinessTrend } from "@/features/overview/trend-charts";
 import { WeekStrip } from "@/features/overview/week-strip";
+import { getGoal } from "@/features/goals/queries";
+import { getOffseason } from "@/features/offseason/queries";
+import { briefingWeeks } from "@/features/plan/briefing";
+import { BriefingCard } from "@/features/plan/briefing-card";
+import { getWeekPlan } from "@/features/plan/queries";
 import { getConsistency, getReviewData, previousMonthStart } from "@/features/review/queries";
 import { ReviewCard } from "@/features/review/review-card";
 import { computeTodayWithTrend } from "@/features/today/metrics";
@@ -35,6 +40,12 @@ export default async function HomePage() {
     supabase.from("reviews").select("kind, period_start, text").eq("user_id", user.id).in("period_start", [reviewWeek, reviewMonth].filter((x): x is string => Boolean(x))),
   ]);
   const cachedText = (kind: string, from: string | null) => (texts ?? []).find((r) => r.kind === kind && r.period_start === from)?.text ?? null;
+  // Sonntags-Briefing (C1): sonntags die kommende, montags die laufende Woche – bis bestätigt.
+  const briefing = briefingWeeks(today);
+  const [goal, off] = briefing ? await Promise.all([getGoal(user.id), getOffseason(supabase, user.id, today)]) : [null, null];
+  const briefingPlan = briefing && (goal?.goal || off) ? await getWeekPlan(user.id, briefing.week) : null;
+  const showBriefing = Boolean(briefing && weekReview && (goal?.goal || off) && !briefingPlan?.confirmedAt);
+  const briefingWeek = showBriefing && briefing ? (briefing.week === week.monday ? week : await getWeek(user.id, briefing.week, today, null)) : null;
   const perf = metrics.performance;
   // Nach dem Check-in: Hinweis, wenn die App den heutigen Plan angepasst hat (tägliche Anpassung).
   const adjusted = (week.days.find((d) => d.date === today)?.sessions ?? []).find(
@@ -100,7 +111,11 @@ export default async function HomePage() {
         </div>
       )}
 
-      {weekReview && <ReviewCard data={weekReview} text={cachedText("week", reviewWeek)} t={t} />}
+      {showBriefing && briefingWeek && weekReview ? (
+        <BriefingCard week={briefingWeek} plan={briefingPlan} review={weekReview} reviewText={cachedText("week", reviewWeek)} today={today} t={t} />
+      ) : (
+        weekReview && <ReviewCard data={weekReview} text={cachedText("week", reviewWeek)} t={t} />
+      )}
       {monthReview && <ReviewCard data={monthReview} text={cachedText("month", reviewMonth)} t={t} />}
 
       <div className="flex flex-col gap-3">

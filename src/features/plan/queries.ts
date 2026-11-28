@@ -10,6 +10,8 @@ export interface WeekPlanStatus {
   adjusted: boolean;
   /** Seit Minuten „pending“ – die Erstellung ist abgebrochen und darf neu starten. */
   stale: boolean;
+  /** Vom Spieler bestätigt (Sonntags-Briefing). */
+  confirmedAt: string | null;
 }
 
 /** Nach dieser Zeit gilt eine laufende Erstellung als abgebrochen (siehe generate.ts). */
@@ -26,7 +28,7 @@ export async function getWeekPlan(userId: string, weekStart: string): Promise<We
   const supabase = await createClient();
   const { data } = await supabase
     .from("week_plans")
-    .select("status, source, focus, adjusted, updated_at")
+    .select("status, source, focus, adjusted, updated_at, confirmed_at")
     .eq("user_id", userId)
     .eq("week_start", weekStart)
     .maybeSingle();
@@ -37,6 +39,7 @@ export async function getWeekPlan(userId: string, weekStart: string): Promise<We
     focus: data.focus,
     adjusted: data.adjusted,
     stale: data.status === "pending" && Date.now() - Date.parse(data.updated_at) > STALE_PENDING_MS,
+    confirmedAt: data.confirmed_at ?? null,
   };
 }
 

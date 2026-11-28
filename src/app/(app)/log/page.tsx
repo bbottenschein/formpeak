@@ -73,6 +73,7 @@ export default async function LogPage() {
             <QuickFeedback
               key={s.id}
               sessionId={s.id}
+              isMatch={s.type === "match"}
               title={s.title ?? t(`sessionTypes.${s.type}`)}
               meta={[formatLongDate(s.date), s.start_time?.slice(0, 5)].filter(Boolean).join(" · ")}
             />
