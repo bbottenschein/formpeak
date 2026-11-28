@@ -19,6 +19,7 @@ const BASIS: Record<ScoreComponent["key"], MessageKey> = {
   energy: "score.basisWellness",
   soreness: "score.basisWellness",
   stress: "score.basisWellness",
+  hrv: "score.basisHrv",
   restingHr: "score.basisHr",
   load: "score.basisLoad",
 };

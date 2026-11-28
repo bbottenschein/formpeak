@@ -19,6 +19,8 @@ export interface DailyInput {
   today: IsoDate;
   /** Stresswerte aus den Abend-Check-ins (optional, für den Vergleich mit dem Normalwert). */
   eveningStress?: StressEntry[];
+  /** HRV-Werte aus Apple Health (ms), optional. */
+  hrv?: { date: IsoDate; value: number }[];
 }
 
 export interface DailyMetrics {
@@ -56,7 +58,12 @@ export function computeDailyMetrics(
   const previousHr = sorted
     .filter((c) => c.date < date && c.restingHr != null)
     .map((c) => c.restingHr as number);
-  const readinessResult = checkin ? computeReadiness(checkin, previousHr, config) : null;
+  const hrvSorted = [...(input.hrv ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+  const hrv = {
+    today: hrvSorted.find((h) => h.date === date)?.value ?? null,
+    previous: hrvSorted.filter((h) => h.date < date).map((h) => h.value),
+  };
+  const readinessResult = checkin ? computeReadiness(checkin, previousHr, config, hrv) : null;
   const readiness = readinessResult?.score ?? null;
 
   const painSpots = activePainSpots(

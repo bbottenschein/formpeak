@@ -57,7 +57,7 @@ async function loadDailyInput(userId: string, date: string, today: string): Prom
   // Feste Termine müssen als Einheit existieren, damit vergangene Termine in die Last eingehen.
   await ensureFixtures(supabase, userId, from, addDays(date, 14));
 
-  const [sessions, checkins, pains, first] = await Promise.all([
+  const [sessions, checkins, pains, first, hrv] = await Promise.all([
     loadSessions(supabase, userId, from, date),
     supabase
       .from("checkins")
@@ -73,6 +73,8 @@ async function loadDailyInput(userId: string, date: string, today: string): Prom
       .gte("date", from)
       .lte("date", date),
     loadStart(supabase, userId),
+    // HRV aus Apple Health (docs/MASSNAHMEN.md S5) – fehlt sie, zählt der 10-Sekunden-Ruhepuls.
+    supabase.from("health_samples").select("date, value").eq("user_id", userId).eq("kind", "hrv_ms").gte("date", from).lte("date", date),
   ]);
   for (const r of [checkins, pains]) {
     if (r.error) throw new Error(`Daten für Kennzahlen nicht lesbar: ${r.error.message}`);
@@ -95,6 +97,7 @@ async function loadDailyInput(userId: string, date: string, today: string): Prom
     painEntries: (pains.data ?? []) as PainEntry[],
     firstDataDate: first.first,
     today,
+    hrv: (hrv.data ?? []).map((h) => ({ date: h.date, value: Number(h.value) })),
   };
 }
 

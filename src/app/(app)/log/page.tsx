@@ -11,7 +11,7 @@ import { formatLongDate, userToday, zonedParts } from "@/lib/date";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Erfassen" };
+export const metadata: Metadata = { title: "Nachtragen" };
 
 function Check({ done }: { done: boolean }) {
   return done ? (
@@ -23,7 +23,7 @@ function Check({ done }: { done: boolean }) {
   );
 }
 
-/** + Erfassen – „Schnell eintragen“: große Kacheln, ein Tipp pro Eintrag. */
+/** Heute › Nachtragen: was ohne Plan passiert ist – große Kacheln, ein Tipp pro Eintrag. */
 export default async function LogPage() {
   const user = await getCurrentUser();
   const t = getT(user.locale);

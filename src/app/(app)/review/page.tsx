@@ -3,6 +3,7 @@ import { addDays, mondayOf } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
 import { getReviewData, previousMonthStart, type ReviewKind } from "@/features/review/queries";
 import { ReviewCard } from "@/features/review/review-card";
+import { ReportsSwitch } from "@/features/review/reports-switch";
 import { BalanceCard } from "@/features/value/balance-card";
 import { getBalance } from "@/features/value/queries";
 import { track } from "@/features/value/track";
@@ -37,6 +38,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/review">)
   return (
     <section className="flex flex-col gap-6">
       <h1 className="text-4xl font-bold">{t("review.pageTitle")}</h1>
+      <ReportsSwitch active={kind} t={t} />
       {/* Im Monat stehen die Zahlen in der Bilanz – die Karte zeigt dann nur den Text. */}
       <ReviewCard data={data} text={cached?.text ?? null} t={t} tiles={!balance} />
       {balance && <BalanceCard balance={balance} t={t} />}

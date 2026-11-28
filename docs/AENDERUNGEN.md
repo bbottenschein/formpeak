@@ -341,3 +341,32 @@ schreibt das Gewicht in Apple Health, von dort holt es der Kurzbefehl.
   entfällt der Puls-Schritt (kurzer Hinweis stattdessen).
 - **Grenzen:** HRV wird gespeichert, fließt aber noch nicht in die Readiness ein. Ohne Kurzbefehl
   bleibt alles wie bisher (manuelle Eingabe).
+
+## HRV in der Readiness (28.11.2026)
+
+- Neuer Readiness-Baustein **HRV** (Gewicht 15), gespeist aus Apple Health (Kurzbefehl, `hrvMs`).
+  Verglichen wird nur mit dir selbst: ln-HRV gegen das Mittel der letzten 7 Werte, Streuung aus bis
+  zu 30 Werten (Plews et al. 2013; Buchheit 2014). Bis 0,5 SD unter der Basis kein Abzug, ab 2 SD
+  darunter null Punkte, linear dazwischen; höhere HRV kostet nichts. Basis ab 4 Werten.
+- Ist heute eine HRV da, ersetzt sie den Ruhepuls (genaueres Signal). **Fehlt sie, fragt der
+  Check-in den klassischen 10-Sekunden-Ruhepuls** (überspringbar) – nicht mehr nur bei Nutzern, die
+  ihn schon einmal gemessen haben.
+- Grenze: Die Apple Watch speichert SDNN statt rMSSD. Weil nur gegen die eigene Basis verglichen
+  wird, ist das tragbar; absolute Werte sind nicht mit anderen Geräten vergleichbar.
+
+## Navigation: Heute · Plan · Fortschritt · Coach (28.11.2026)
+
+Vier Tabs mit Symbol, kein „+“ mehr – die App plant, du folgst dem Plan. Jeder Bereich hat drei
+Unterbereiche (Leiste oben, nur auf den Übersichtsseiten; Abläufe wie Check-in oder Training ohne):
+
+| Bereich | Frage | Unterbereiche |
+| --- | --- | --- |
+| Heute | Was mache ich heute – und darf ich? | Tag · Readiness · Nachtragen |
+| Plan | Was steht wann an? | Woche · Saison (Season/Off-Season, Rahmen, Saisonplan) · Termine |
+| Fortschritt | Komme ich voran? | Ziel (Tests, Prognose) · Trends · Berichte (Woche, Monat, Saison) |
+| Coach | Warum – und was kann ich besser machen? | Chat · Muster · Wissen (Quellen) |
+
+Manuelles Eintragen (Einheit, Gym ohne Plan, Körpermaße, Feedback nachholen) liegt unter
+Heute › Nachtragen – erreichbar, aber nicht mehr prominent. Die Ziel-Seite enthält nur noch Ziel
+und Referenztests; Trainingsrahmen und Saison stehen unter Plan › Saison, Trends unter
+Fortschritt › Trends, die Muster unter Coach › Muster.

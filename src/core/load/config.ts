@@ -24,6 +24,8 @@ export const LOAD_CONFIG = {
       soreness: 20,
       stress: 15,
       restingHr: 10,
+      /** HRV aus Apple Health (Uhr/Ring). Fehlt sie, zählt der 10-Sekunden-Ruhepuls. */
+      hrv: 15,
     },
     sleepZeroHours: 5,
     sleepFullHours: 8,
@@ -34,6 +36,22 @@ export const LOAD_CONFIG = {
       toleranceBpm: 8,
       /** Ab dieser Abweichung zählt der Faktor 0. */
       zeroAtBpm: 20,
+    },
+    /**
+     * HRV gegen die eigene Basis (Plews et al. 2012/2013, Buchheit 2014): ln-Wert gegen das Mittel
+     * der letzten 7 Werte; Abzug erst unterhalb der kleinsten bedeutsamen Änderung (0,5 SD).
+     */
+    hrv: {
+      baselineSize: 7,
+      minMeasurements: 4,
+      /** Streuung (SD der ln-Werte) aus so vielen früheren Werten. */
+      sdWindow: 30,
+      /** Unter Basis − swcSd·SD beginnt der Abzug … */
+      swcSd: 0.5,
+      /** … bei Basis − zeroAtSd·SD zählt der Faktor 0. */
+      zeroAtSd: 2,
+      /** Untergrenze der SD (ln), damit sehr stabile Werte nicht überempfindlich werden. */
+      minSd: 0.03,
     },
   },
   score: {

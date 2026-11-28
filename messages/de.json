@@ -139,7 +139,27 @@
     "home": "Home",
     "goal": "Ziel",
     "log": "Erfassen",
-    "coach": "Coach"
+    "coach": "Coach",
+    "sections": {
+      "today": "Heute",
+      "plan": "Plan",
+      "progress": "Fortschritt",
+      "coach": "Coach"
+    },
+    "subs": {
+      "day": "Tag",
+      "readiness": "Readiness",
+      "log": "Nachtragen",
+      "week": "Woche",
+      "season": "Saison",
+      "fixtures": "Termine",
+      "goal": "Ziel",
+      "trends": "Trends",
+      "reports": "Berichte",
+      "chat": "Chat",
+      "patterns": "Muster",
+      "knowledge": "Wissen"
+    }
   },
   "checkin": {
     "title": "Morgen-Check-in",
@@ -815,6 +835,7 @@
       "energy": "Energie",
       "soreness": "Muskelkater",
       "stress": "Stress",
+      "hrv": "HRV (Apple Health)",
       "restingHr": "Ruhepuls",
       "load": "Load (7 vs. 28 Tage)"
     },
@@ -830,7 +851,8 @@
     "reliableTitle": "Wie der Score entsteht",
     "recoveryShort": "Erholung",
     "correctionShort": "Load",
-    "finalShort": "Score"
+    "finalShort": "Score",
+    "basisHrv": "HRV gegen deine eigene 7-Tage-Basis (Plews et al. 2013; Buchheit 2014). Die Apple Watch liefert SDNN statt rMSSD – deshalb zählt nur der Vergleich mit dir selbst."
   },
   "sources": {
     "title": "Quellen",
@@ -1227,7 +1249,7 @@
     "focusDone": "Fertig"
   },
   "log": {
-    "title": "Erfassen",
+    "title": "Nachtragen",
     "intro": "Schnell eintragen.",
     "morning": "Morgen-Check-in",
     "done": "erledigt",
@@ -1518,7 +1540,7 @@
     }
   },
   "coach": {
-    "open": "Trainer-Assistent öffnen",
+    "open": "Chat starten",
     "title": "Trainer-Assistent",
     "intro": "Frag mich etwas oder sag, was am Training heute nicht passt – ich passe es direkt an.",
     "example1": "Die Beinpresse ist belegt – was stattdessen?",
@@ -1528,7 +1550,8 @@
     "send": "Senden",
     "thinking": "Denkt nach …",
     "error": "Das hat nicht geklappt. Bitte nochmal versuchen.",
-    "clear": "Neu"
+    "clear": "Neu",
+    "unavailable": "Der Chat ist noch nicht eingerichtet. Muster und Wissen findest du trotzdem hier."
   },
   "corridor": {
     "title": "Load",
@@ -1879,6 +1902,12 @@
     "jsonHint": "Felder sind optional; Zahlen mit Komma und Einheiten (z. B. „52 bpm“) sind in Ordnung, Schlaf darf in Stunden, Minuten oder Sekunden kommen.",
     "waiting": "Verbunden – noch keine Daten angekommen.",
     "lastUsed": "Verbunden – zuletzt Daten am {date}.",
-    "fromHealth": "Ruhepuls aus Apple Health: {value}"
+    "fromHealth": "Ruhepuls aus Apple Health: {value}",
+    "hrvFromHealth": "HRV aus Apple Health: {value} ms – kein Puls-Test nötig"
+  },
+  "reports": {
+    "week": "Woche",
+    "month": "Monat",
+    "season": "Saison"
   }
 }

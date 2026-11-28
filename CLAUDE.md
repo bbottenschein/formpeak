@@ -32,9 +32,11 @@ Regeln im Code entscheiden, **ob** belastet werden darf. Die KI entscheidet nur,
 wird. Die Ampel wird nie von der KI überstimmt. Die App stellt keine Diagnosen und plant keine
 Ernährung.
 
-**Jeder Bereich beantwortet genau eine Frage** (Heute: Was mache ich heute – und darf ich? · Ziel:
-Komme ich voran? · Kalender: Wann ist was? · +: Schnell eintragen). Nichts überfrachten; Neues gehört
-in den Bereich, dessen Frage es beantwortet. Fachbegriffe bewusst auf Fußball-Englisch (Load,
+**Jeder Bereich beantwortet genau eine Frage** (Heute: Was mache ich heute – und darf ich? · Plan:
+Was steht wann an? · Fortschritt: Komme ich voran? · Coach: Warum – und was kann ich besser machen?).
+Jeder Bereich hat drei Unterbereiche (`src/features/shell/sections.ts`). Nichts überfrachten; Neues
+gehört in den (Unter-)Bereich, dessen Frage es beantwortet. Manuelles Eintragen ist bewusst nicht
+prominent (die App plant, man folgt dem Plan): Heute › Nachtragen. Fachbegriffe bewusst auf Fußball-Englisch (Load,
 Recovery, Matchday, Season, Progress, Feedback), alles andere auf Deutsch.
 
 **Transparenz:** Der Score ist erklärbar (Aufschlüsselung pro Baustein mit Beitrag und Quelle).
@@ -70,8 +72,8 @@ offen benennen.
   Spieltagslogik). **Reines TypeScript ohne Next.js- oder Supabase-Abhängigkeiten**, damit es
   später auch in Expo läuft. Alle Schwellen in einer Konfiguration.
 - `src/app/` – nur Routing, dünne Seiten.
-  - `(app)/` – alles hinter dem Login, mit Tab-Leiste (Heute · + · Ziel · Kalender),
-    Profil oben rechts.
+  - `(app)/` – alles hinter dem Login, mit Tab-Leiste (Heute · Plan · Fortschritt · Coach) und
+    Unterbereichs-Leiste oben, Profil oben rechts.
   - `login/`, `invite/` – öffentlich; `consent/`, `welcome/` (Einstieg neuer Konten) ohne Tab-Leiste.
 - `src/features/<modul>/` – ein Ordner pro Feature (`overview`, `today`, `plan`, `training`, `offseason`, `review`, `value`, `onboarding`, `coach`, `goals`, `week`, `log`, `checkin`,
   `bodymap`, `gym`, `calendar`, `history`, `settings`, `notifications`, `auth`, `admin`, `shell`, `ui`).

@@ -23,21 +23,21 @@ const SCALE_LABELS: Record<Scale, [MessageKey, MessageKey]> = {
 /**
  * Morgen-Check-in in 5 Tipps (docs/MASSNAHMEN.md 4.2): Schlaf (Dauer vorbelegt, Qualität antippen),
  * Energie, Muskelkater, Stress, Schmerz. „Nein, alles gut“ speichert direkt – keine Zusammenfassung.
- * Den Ruhepuls fragt die App nur, wer ihn schon einmal gemessen hat (oder auf Wunsch) – und nicht,
- * wenn er heute schon aus Apple Health kam (docs/MASSNAHMEN.md S5).
+ * Erholungssignal für die Readiness: HRV aus Apple Health, wenn heute vorhanden – sonst der klassische
+ * 10-Sekunden-Ruhepuls (überspringbar). Kam der Ruhepuls schon aus Apple Health, entfällt der Schritt.
  */
 export function MorningForm({
   initial,
-  measuresPulse,
   pulseFromHealth = null,
+  hrvFromHealth = null,
 }: {
   initial: MorningCheckinInput;
-  measuresPulse: boolean;
   pulseFromHealth?: number | null;
+  hrvFromHealth?: number | null;
 }) {
   const t = useT();
   const [v, setV] = useState<MorningCheckinInput>(initial);
-  const [withPulse, setWithPulse] = useState(pulseFromHealth == null && (measuresPulse || initial.restingHr != null));
+  const [withPulse, setWithPulse] = useState(pulseFromHealth == null && (hrvFromHealth == null || initial.restingHr != null));
   const steps: Step[] = ["sleep", "energy", "soreness", "stress", ...(withPulse ? (["restingHr"] as const) : []), "pain"];
   const [index, setIndex] = useState(0);
   const [startedAt] = useState(() => Date.now());
@@ -88,7 +88,11 @@ export function MorningForm({
             lowLabel={t(SCALE_LABELS.sleepQuality[0])}
             highLabel={t(SCALE_LABELS.sleepQuality[1])}
           />
-          {pulseFromHealth != null && !withPulse && <p className="text-xs text-muted">{t("health.fromHealth", { value: pulseFromHealth })}</p>}
+          {!withPulse && (pulseFromHealth != null || hrvFromHealth != null) && (
+            <p className="text-xs text-muted">
+              {hrvFromHealth != null ? t("health.hrvFromHealth", { value: hrvFromHealth }) : t("health.fromHealth", { value: pulseFromHealth! })}
+            </p>
+          )}
         </>
       )}
 
@@ -133,7 +137,7 @@ export function MorningForm({
               {state.error}
             </p>
           )}
-          {!withPulse && pulseFromHealth == null && (
+          {!withPulse && pulseFromHealth == null && hrvFromHealth == null && (
             <button
               type="button"
               onClick={() => {

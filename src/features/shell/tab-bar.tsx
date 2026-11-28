@@ -3,55 +3,62 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
-import { openCoach } from "@/features/coach/open";
-import { QuickSheet } from "./quick-sheet";
+import { SECTIONS, sectionFor, type SectionKey } from "./sections";
 
-type Tab = { href: string; key: "nav.today" | "nav.goal" | "nav.calendar"; match: (p: string) => boolean };
-
-const TODAY: Tab = { href: "/", key: "nav.today", match: (p) => p === "/" || p.startsWith("/today") || p.startsWith("/score") || p.startsWith("/sources") || p.startsWith("/review") };
-const GOAL: Tab = { href: "/goals", key: "nav.goal", match: (p) => p.startsWith("/goals") || p.startsWith("/history") };
-const CALENDAR: Tab = { href: "/week", key: "nav.calendar", match: (p) => p.startsWith("/week") || p.startsWith("/sessions") || p.startsWith("/calendar") };
-
-const itemClass = (active: boolean) =>
-  `flex w-full flex-col items-center gap-1 py-3 font-display text-xs font-semibold uppercase tracking-wider ${
-    active ? "text-primary" : "text-muted hover:text-foreground"
-  }`;
+const ICON: Record<SectionKey, React.ReactNode> = {
+  today: (
+    <>
+      <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" />
+    </>
+  ),
+  plan: (
+    <>
+      <rect x="4" y="5" width="16" height="16" rx="2" />
+      <path d="M4 10h16M8.5 3v4M15.5 3v4M8 14h2M14 14h2M8 17.5h2" />
+    </>
+  ),
+  progress: (
+    <>
+      <path d="M4 20h16" />
+      <path d="M6 16v-2M10 16v-5M14 16v-3M18 16V9" />
+      <path d="m5 10 4.5-4 4 3L19 4m0 0h-3.5M19 4v3.5" />
+    </>
+  ),
+  coach: (
+    <>
+      <path d="M11 4c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6Z" />
+      <path d="M18 3v3M16.5 4.5h3M18.5 16v3M17 17.5h3" />
+    </>
+  ),
+};
 
 /**
- * Tab-Leiste (docs/MASSNAHMEN.md 4.1, 4.5): Heute · Ziel · + · Kalender · Coach.
- * „+“ öffnet das Schnell-Blatt, „Coach“ den KI-Chat (nur mit API-Schlüssel). Aktiv in Limette.
+ * Tab-Leiste: Heute · Plan · Fortschritt · Coach (docs/AENDERUNGEN.md › Navigation).
+ * Kein „+“ mehr – nachgetragen wird unter Heute › Nachtragen. Aktiv in Limette.
  */
-export function TabBar({ coach }: { coach: boolean }) {
+export function TabBar() {
   const t = useT();
-  const path = usePathname();
-  const link = (tab: Tab) => {
-    const active = tab.match(path);
-    return (
-      <li key={tab.href}>
-        <Link href={tab.href} aria-current={active ? "page" : undefined} className={itemClass(active)}>
-          <span className={`h-0.5 w-5 rounded-full ${active ? "bg-primary" : "bg-transparent"}`} />
-          {t(tab.key)}
-        </Link>
-      </li>
-    );
-  };
+  const active = sectionFor(usePathname())?.key;
   return (
-    <nav className="sticky bottom-0 z-10 border-t print:hidden border-line bg-background pb-[env(safe-area-inset-bottom)]">
-      <ul className={`mx-auto grid max-w-lg items-center ${coach ? "grid-cols-5" : "grid-cols-4"}`}>
-        {link(TODAY)}
-        {link(GOAL)}
-        <li className="flex justify-center">
-          <QuickSheet active={path.startsWith("/log") || path.startsWith("/checkin")} />
-        </li>
-        {link(CALENDAR)}
-        {coach && (
-          <li>
-            <button type="button" onClick={() => openCoach()} className={itemClass(false)}>
-              <span className="h-0.5 w-5 rounded-full bg-transparent" />
-              {t("nav.coach")}
-            </button>
-          </li>
-        )}
+    <nav className="sticky bottom-0 z-10 border-t border-line bg-background pb-[env(safe-area-inset-bottom)] print:hidden">
+      <ul className="mx-auto grid max-w-lg grid-cols-4">
+        {SECTIONS.map((s) => {
+          const on = s.key === active;
+          return (
+            <li key={s.key}>
+              <Link
+                href={s.href}
+                aria-current={on ? "page" : undefined}
+                className={`flex w-full flex-col items-center gap-1 pb-2 pt-2.5 text-xs font-medium ${on ? "text-primary" : "text-muted hover:text-foreground"}`}
+              >
+                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  {ICON[s.key]}
+                </svg>
+                {t(`nav.sections.${s.key}`)}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

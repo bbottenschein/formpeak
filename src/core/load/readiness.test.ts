@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   computeReadiness,
+  hrvBaseline,
+  hrvScore,
   restingHrBaseline,
   restingHrFromCount,
   restingHrScore,
@@ -81,5 +83,51 @@ describe("computeReadiness", () => {
     const r = computeReadiness(checkin({ date: DAY, restingHr: 84 }), [60, 60, 60]);
     expect(r.factors.restingHr).toBe(0);
     expect(r.score).toBe(90);
+  });
+});
+
+describe("HRV (Apple Health)", () => {
+  const steady = [60, 62, 58, 61, 59, 60, 63, 57]; // ln-Mittel ≈ ln 60
+
+  it("Basis erst ab 4 Werten, Mittel der letzten 7 (ln), SD mit Untergrenze", () => {
+    expect(hrvBaseline([60, 60, 60])).toBeNull();
+    const b = hrvBaseline([60, 60, 60, 60])!;
+    expect(Math.exp(b.mean)).toBeCloseTo(60, 6);
+    expect(b.sd).toBe(0.03); // keine Streuung → Untergrenze
+    expect(Math.exp(hrvBaseline([200, 60, 60, 60, 60, 60, 60, 60])!.mean)).toBeCloseTo(60, 6);
+  });
+
+  it("Teilwert: bis −0,5 SD kein Abzug, ab −2 SD null, linear dazwischen, höher kein Abzug", () => {
+    const b = { mean: Math.log(60), sd: 0.1 };
+    expect(hrvScore(80, b)).toBe(100);
+    expect(hrvScore(60, b)).toBe(100);
+    expect(hrvScore(60 * Math.exp(-0.05), b)).toBeCloseTo(100, 6); // genau −0,5 SD
+    expect(hrvScore(60 * Math.exp(-0.125), b)).toBeCloseTo(50, 6); // −1,25 SD
+    expect(hrvScore(60 * Math.exp(-0.2), b)).toBeCloseTo(0, 6); // genau −2 SD
+    expect(hrvScore(30, b)).toBe(0);
+  });
+
+  it("HRV ersetzt den Ruhepuls, wenn sie heute da ist", () => {
+    const c = checkin({ date: DAY, restingHr: 80 });
+    const withHrv = computeReadiness(c, [60, 60, 60], undefined, { today: 61, previous: steady });
+    expect(withHrv.factors.hrv).toBe(100);
+    expect(withHrv.factors.restingHr).toBeNull();
+    expect(withHrv.hrvBaseline).toBe(60);
+    const pulseOnly = computeReadiness(c, [60, 60, 60]);
+    expect(pulseOnly.factors.hrv).toBeNull();
+    expect(pulseOnly.factors.restingHr).toBe(0);
+  });
+
+  it("ohne HRV-Basis zählt der 10-Sekunden-Ruhepuls weiter", () => {
+    const r = computeReadiness(checkin({ date: DAY, restingHr: 60 }), [60, 60, 60], undefined, { today: 50, previous: [60, 60] });
+    expect(r.factors.hrv).toBeNull();
+    expect(r.factors.restingHr).toBe(100);
+  });
+
+  it("niedrige HRV senkt die Readiness", () => {
+    const c = checkin({ date: DAY });
+    const ok = computeReadiness(c, [], undefined, { today: 60, previous: steady }).score;
+    const low = computeReadiness(c, [], undefined, { today: 40, previous: steady }).score;
+    expect(low).toBeLessThan(ok);
   });
 });

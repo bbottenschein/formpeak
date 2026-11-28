@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/features/auth/session";
 import { hasHealthConsent } from "@/features/privacy/consent";
 import { CoachChatClient } from "@/features/coach/coach-chat-client";
 import { AppHeader } from "@/features/shell/app-header";
+import { SubNav } from "@/features/shell/sub-nav";
 import { TabBar } from "@/features/shell/tab-bar";
 import { AppOpen } from "@/features/value/app-open";
 import { hasAnthropicKey } from "@/lib/env.server";
@@ -19,10 +20,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">{children}</main>
-      {/* KI-Chat unten rechts – nur mit API-Schlüssel. */}
+      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">
+        <SubNav />
+        {children}
+      </main>
+      {/* KI-Chat als Blatt von unten (Coach › Chat, „Frag den Coach“) – nur mit API-Schlüssel. */}
       {hasAnthropicKey() && <CoachChatClient />}
-      <TabBar coach={hasAnthropicKey()} />
+      <TabBar />
       <AppOpen />
     </>
   );

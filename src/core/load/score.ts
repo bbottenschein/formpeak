@@ -29,7 +29,7 @@ export interface PerformanceScore {
   mood: ScoreMood;
 }
 
-const ORDER: ReadinessFactor[] = ["sleepDuration", "sleepQuality", "energy", "soreness", "stress", "restingHr"];
+const ORDER: ReadinessFactor[] = ["sleepDuration", "sleepQuality", "energy", "soreness", "stress", "hrv", "restingHr"];
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
 /** Abzug durch die Belastung (SPEC 4.3a): ACWR > 1,3 → 10, > 1,5 → 20, sonst 0. */

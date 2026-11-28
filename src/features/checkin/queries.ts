@@ -7,10 +7,10 @@ export interface MorningFormData {
   values: MorningCheckinInput;
   /** true = heute existiert schon ein Check-in (Bearbeiten). */
   existing: boolean;
-  /** Hat in den letzten 60 Tagen den Ruhepuls gemessen – nur dann fragt der Check-in danach. */
+  /** Hat in den letzten 60 Tagen den Ruhepuls gemessen (ohne HRV fragt der Check-in ohnehin danach). */
   measuresPulse: boolean;
   /** Heute per Kurzbefehl aus Apple Health übernommen (docs/MASSNAHMEN.md S5). */
-  fromHealth: { restingHr: number | null; sleepHours: number | null };
+  fromHealth: { restingHr: number | null; sleepHours: number | null; hrv: number | null };
 }
 
 /** Heutige Werte aus Apple Health (Kurzbefehl), falls vorhanden. */
@@ -24,6 +24,7 @@ async function healthToday(userId: string, today: string): Promise<MorningFormDa
   const sleep = get("sleep_hours");
   return {
     restingHr: get("resting_hr"),
+    hrv: get("hrv_ms"),
     // Der Schieberegler kennt 3–12 h in halben Stunden.
     sleepHours: sleep == null ? null : Math.min(12, Math.max(3, Math.round(sleep * 2) / 2)),
   };
