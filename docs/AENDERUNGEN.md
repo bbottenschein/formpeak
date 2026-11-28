@@ -103,3 +103,22 @@ die Belastung in beide Richtungen – bremsen vor Übertraining, bewusst kluge R
 ist – für nachhaltig bessere Performance. Drei Pfeiler: Planen, Steuern, Beweisen. Kurzform und
 Tagline: „Dein Coach neben dem Teamtraining.“ Eingearbeitet in `docs/KONZEPT.md`, `SPEC.md`,
 `CLAUDE.md`, App-Tagline und Manifest.
+
+## Messung, Tagesinhalt, Load-Korridor, kürzerer Check-in (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` 0, 2.1, 1.1 und 4.2.
+
+- **Mehrwert messbar:** Tabelle `usage_events` (App-Start, Trainingsstart/-ende, Check-in-Dauer,
+  Bilanz geöffnet) und `admin_usage_summary()` mit Wochensummen für den Admin – ohne
+  Gesundheitsdaten. Kennzahlen als reine Logik in `src/features/value/kpis.ts`. Hauptkennzahl:
+  Wochen im Load-Korridor mit mindestens 80 % erledigtem Plan.
+- **Deine Bilanz:** im Monatsrückblick und über Ziel → Progress erreichbar, gegliedert nach
+  Planen · Steuern · Beweisen.
+- **Load-Korridor** (`src/core/load/corridor.ts`) ist die einzige Belastungskennzahl in Home,
+  Heute, Kalender und Rückblick (unter / im / über dem Korridor, ACWR 0,8–1,3 nur im Info). Die
+  Wochenprognose rechnet geplante Einheiten mit. Hinweise nur, solange sich noch etwas ändern lässt.
+- **Jeder Tag hat einen Inhalt:** Matchday-Aktivierung vor dem Anpfiff, danach Feedback; MD+1
+  Recovery; Teamtraining-Tag mit kurzer Prävention; Ruhetag mit Begründung.
+- **Check-in in 5 Tipps** ohne Zusammenfassung; Ruhepuls nur, wenn schon einmal gemessen.
+  **Abend-Check-in und seine Erinnerung entfallen** (Daten bleiben in der Datenbank).
+- „Feedback fehlt“ nicht mehr in Limette (Limette nur für Aktionen).

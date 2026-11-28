@@ -8,6 +8,7 @@ import { isPersonalBest, REST_SECONDS, suggestWeight, type GymSet } from "@/feat
 import type { FeedbackInput } from "@/features/sessions/schema";
 import { Info } from "@/features/ui/info";
 import { useT } from "@/lib/i18n/client";
+import { trackEvent } from "@/features/value/actions";
 import { finishRoutine, finishTraining } from "./actions";
 import { ExerciseSwap, type LibraryItem } from "./exercise-swap";
 import { NumField } from "./num-field";
@@ -125,6 +126,14 @@ export function TrainingFlow({
       // Speicher voll oder privat – Training läuft trotzdem.
     }
   }, [storageKey, key, step, items, restUntil]);
+
+  // Trainingsstart einmal zählen (Messung „Zeit bis Trainingsstart“, docs/MASSNAHMEN.md 0.1).
+  const startTracked = useRef((saved?.step ?? 0) > 0);
+  useEffect(() => {
+    if (step < 1 || startTracked.current) return;
+    startTracked.current = true;
+    trackEvent("training_start", finish.kind === "session" ? "session" : finish.key).catch(() => {});
+  }, [step, finish]);
 
   // Bildschirm während des Trainings anlassen (iOS ab 16.4, Android).
   const lock = useRef<WakeLockSentinel | null>(null);

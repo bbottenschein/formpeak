@@ -12,7 +12,7 @@ export const maxDuration = 120;
 export default async function CheckinPage() {
   const user = await getCurrentUser();
   const t = getT(user.locale);
-  const { values, existing } = await getMorningFormData(user.id, userToday(user.timezone));
+  const { values, existing, measuresPulse } = await getMorningFormData(user.id, userToday(user.timezone));
 
   return (
     <section className="flex flex-col gap-6">
@@ -20,7 +20,7 @@ export default async function CheckinPage() {
         {t("checkin.title")}
         {existing && ` · ${t("checkin.editing")}`}
       </p>
-      <MorningForm initial={values} />
+      <MorningForm initial={values} measuresPulse={measuresPulse} />
     </section>
   );
 }

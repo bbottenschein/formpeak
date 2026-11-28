@@ -62,18 +62,17 @@ await step("heute", async () => {
 await step("checkin", async () => {
   await page.goto(`${BASE}/checkin`);
   await snap("checkin-1");
-  await page.click('button:has-text("Weiter")');
+  // 5 Tipps: Schlafqualität (Dauer vorbelegt), Energie, Muskelkater, Stress, „Nein, alles gut“.
   for (const v of ["4", "4", "3", "2"]) {
-    await page.waitForTimeout(250);
     await page.getByRole("radio", { name: v, exact: true }).click();
+    await page.waitForTimeout(350);
   }
-  await page.waitForTimeout(300);
-  await snap("checkin-puls");
-  await page.click('button:has-text("Heute nicht messen")');
+  if (await page.locator('button:has-text("Heute nicht messen")').count()) {
+    await snap("checkin-puls");
+    await page.click('button:has-text("Heute nicht messen")');
+  }
   await snap("checkin-schmerz");
   await page.click('button:has-text("Nein, alles gut")');
-  await snap("checkin-zusammenfassung");
-  await page.click('button:has-text("Check-in speichern")');
   await page.waitForURL(`${BASE}/`);
   await snap("home-nach-checkin");
 });
@@ -140,9 +139,10 @@ await step("profil", async () => {
   await page.goto(`${BASE}/sources`);
   await snap("quellen");
 });
-await step("abend", async () => {
-  await page.goto(`${BASE}/checkin/evening`);
-  await snap("abend-checkin");
+await step("bilanz", async () => {
+  await page.goto(`${BASE}/review?kind=month&from=2026-11-01`);
+  await page.waitForFunction(() => !document.body.innerText.includes("wird geschrieben"), null, { timeout: 60000 });
+  await snap("bilanz");
 });
 await step("offseason", async () => {
   await page.goto(`${BASE}/offseason`);

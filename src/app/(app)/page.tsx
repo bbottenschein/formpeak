@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { addDays, mondayOf, weekdayOf } from "@/core/load";
+import { addDays, loadZone, mondayOf, weekdayOf } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
-import { DeltaTiles } from "@/features/overview/delta-tiles";
 import { ReadinessRing } from "@/features/overview/readiness-ring";
 import { LoadTrend, ReadinessTrend } from "@/features/overview/trend-charts";
 import { WeekStrip } from "@/features/overview/week-strip";
@@ -9,6 +8,7 @@ import { getConsistency, getReviewData, previousMonthStart } from "@/features/re
 import { ReviewCard } from "@/features/review/review-card";
 import { computeTodayWithTrend } from "@/features/today/metrics";
 import { Info } from "@/features/ui/info";
+import { LoadCorridor } from "@/features/ui/load-corridor";
 import { PainList } from "@/features/today/pain-list";
 import { getWeek } from "@/features/week/queries";
 import { formatLongDate, userToday } from "@/lib/date";
@@ -73,7 +73,7 @@ export default async function HomePage() {
         )}
       </div>
 
-      <DeltaTiles loadDelta={metrics.loadDelta} stressDelta={metrics.stressDelta} t={t} />
+      <LoadCorridor acwr={metrics.acwr} zone={loadZone(metrics.acwr)} title={t("corridor.title")} t={t} />
 
       {(consistency.streak > 0 || consistency.rate != null) && (
         <div className="flex items-center justify-between gap-2 border-y border-line py-2.5 text-sm">

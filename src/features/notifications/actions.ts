@@ -43,9 +43,7 @@ const settingsSchema = z.object({
   displayName: z.string().trim().min(1).max(40),
   timezone: z.string().refine(isValidTimeZone),
   morningReminder: time,
-  eveningReminder: time,
   pushMorning: z.boolean(),
-  pushEvening: z.boolean(),
   pushFeedback: z.boolean(),
 });
 
@@ -59,9 +57,7 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     displayName: formData.get("displayName"),
     timezone: formData.get("timezone"),
     morningReminder: formData.get("morningReminder"),
-    eveningReminder: formData.get("eveningReminder"),
     pushMorning: formData.get("pushMorning") === "on",
-    pushEvening: formData.get("pushEvening") === "on",
     pushFeedback: formData.get("pushFeedback") === "on",
   });
   if (!parsed.success) return { error: t("settings.errorSave") };
@@ -73,9 +69,9 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
       display_name: s.displayName,
       timezone: s.timezone,
       morning_reminder: s.morningReminder,
-      evening_reminder: s.eveningReminder,
       push_morning: s.pushMorning,
-      push_evening: s.pushEvening,
+      // Abend-Check-in gibt es nicht mehr: dessen Erinnerung bleibt aus.
+      push_evening: false,
       push_feedback: s.pushFeedback,
     })
     .eq("id", user.id);

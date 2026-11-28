@@ -1,4 +1,4 @@
-import { addDays, sessionLoad, type IsoDate, type Session } from "@/core/load";
+import { addDays, sessionLoad, type IsoDate, type LoadZone, type Session } from "@/core/load";
 
 /**
  * Dranbleiben und Rückblick – reine Logik (getestet in logic.test.ts).
@@ -46,6 +46,8 @@ export interface ReviewStats {
   loadDelta: number | null;
   checkins: number;
   days: number;
+  /** Load-Korridor am Ende des Zeitraums (null ohne Kalibrierung). */
+  zone: LoadZone | null;
 }
 
 /** Kennzahlen eines Zeitraums [from, to) (Woche oder Monat). */
@@ -55,6 +57,7 @@ export function reviewStats(
   from: IsoDate,
   to: IsoDate,
   today: IsoDate,
+  zone: LoadZone | null = null,
 ): ReviewStats {
   const days = Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
   const prevFrom = addDays(from, -days);
@@ -73,6 +76,7 @@ export function reviewStats(
     loadDelta: prev > 0 ? Math.round((cur / prev - 1) * 100) : null,
     checkins: checkinDates.filter((d) => d >= from && d < to).length,
     days,
+    zone,
   };
 }
 
@@ -80,9 +84,12 @@ export type ReviewHint = "few_done" | "load_spike" | "load_drop" | "few_checkins
 
 /** Ein Hinweis für die nächste Woche ohne KI – der wichtigste zuerst. */
 export function reviewHint(s: ReviewStats): ReviewHint {
-  if (s.loadDelta != null && s.loadDelta > 25) return "load_spike";
+  // Mit Korridor zählt nur die Zone; ohne Kalibrierung die Veränderung zur Vorperiode.
+  const high = s.zone ? s.zone === "above" || s.zone === "spike" : s.loadDelta != null && s.loadDelta > 25;
+  const low = s.zone ? s.zone === "below" : s.loadDelta != null && s.loadDelta < -40;
+  if (high) return "load_spike";
   if (s.planned > 0 && s.done / s.planned < 0.6) return "few_done";
   if (s.checkins < Math.ceil(s.days * 0.6)) return "few_checkins";
-  if (s.loadDelta != null && s.loadDelta < -40) return "load_drop";
+  if (low) return "load_drop";
   return "steady";
 }

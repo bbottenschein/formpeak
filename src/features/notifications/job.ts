@@ -17,7 +17,7 @@ export async function runReminders(now: Date = new Date()) {
 
   const { data: profiles, error } = await admin
     .from("profiles")
-    .select("id, timezone, locale, morning_reminder, evening_reminder, push_morning, push_evening, push_feedback")
+    .select("id, timezone, locale, morning_reminder, push_morning, push_feedback")
     .in("id", userIds);
   if (error) throw error;
 
@@ -39,14 +39,11 @@ export async function runReminders(now: Date = new Date()) {
     const due = dueReminders(
       {
         morningReminder: p.morning_reminder,
-        eveningReminder: p.evening_reminder,
         pushMorning: p.push_morning,
-        pushEvening: p.push_evening,
       },
       {
         localTime: time,
         morningDone: kinds.has("morning"),
-        eveningDone: kinds.has("evening"),
         alreadySent: new Set((log ?? []).map((l) => l.kind as ReminderKind)),
       },
     );
@@ -69,9 +66,9 @@ export async function runReminders(now: Date = new Date()) {
           ? t("push.morningPlan", { plan: line.map((l) => `${l.label} · ${l.detail}`).join(", ") })
           : t("push.morningRest");
       sent += await sendPush([p.id], {
-        title: t(kind === "morning" ? "push.morningTitle" : "push.eveningTitle"),
-        body: kind === "morning" ? morningBody : t("push.eveningBody"),
-        url: kind === "morning" ? "/checkin" : "/checkin/evening",
+        title: t("push.morningTitle"),
+        body: morningBody,
+        url: "/checkin",
         tag: `checkin-${kind}`,
       });
     }

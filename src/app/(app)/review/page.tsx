@@ -3,6 +3,9 @@ import { addDays, mondayOf } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
 import { getReviewData, previousMonthStart, type ReviewKind } from "@/features/review/queries";
 import { ReviewCard } from "@/features/review/review-card";
+import { BalanceCard } from "@/features/value/balance-card";
+import { getBalance } from "@/features/value/queries";
+import { track } from "@/features/value/track";
 import { userToday } from "@/lib/date";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -27,11 +30,16 @@ export default async function ReviewPage({ searchParams }: PageProps<"/review">)
     getReviewData(supabase, user.id, kind, from, today),
     supabase.from("reviews").select("text").eq("user_id", user.id).eq("kind", kind).eq("period_start", from).maybeSingle(),
   ]);
+  // Monat: „Deine Bilanz“ nach den drei Pfeilern (docs/MASSNAHMEN.md 0.2).
+  const balance = kind === "month" ? await getBalance(supabase, user.id, data.from, data.to, today, data.bests.length) : null;
+  if (balance) await track(supabase, user.id, "balance_open", data.from);
 
   return (
     <section className="flex flex-col gap-6">
       <h1 className="text-4xl font-bold">{t("review.pageTitle")}</h1>
-      <ReviewCard data={data} text={cached?.text ?? null} t={t} />
+      {/* Im Monat stehen die Zahlen in der Bilanz – die Karte zeigt dann nur den Text. */}
+      <ReviewCard data={data} text={cached?.text ?? null} t={t} tiles={!balance} />
+      {balance && <BalanceCard balance={balance} t={t} />}
       <div className="flex flex-col gap-2">
         <h2 className="eyebrow">{t("review.bestsTitle")}</h2>
         {data.bests.length === 0 ? (

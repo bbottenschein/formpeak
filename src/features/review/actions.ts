@@ -21,6 +21,7 @@ const SYSTEM = `Du bist Athletiktrainer für Amateurfußballer und schreibst ein
 - Woche: genau ein Satz – was nächste Woche am wichtigsten ist, begründet mit den Zahlen.
 - Monat: zwei bis drei Sätze – was gut lief, was auffällt, worauf es im nächsten Monat ankommt.
 - Sachlich, motivierend ohne Floskeln, Deutsch, Du-Form, keine Emojis, keine Diagnosen, keine Ernährungstipps.
+- Belastung beurteilst du nur über load_korridor_am_ende (below = Luft für mehr Reize, in = passt, above/spike = bremsen), nicht über die Prozentveränderung. Nenne keine AU- oder ACWR-Zahlen.
 - Erfinde keine Werte; nutze nur die Angaben. Bei Schmerzen nie zum Weitertrainieren raten.`;
 
 /** Text zum Rückblick: einmal erzeugt (KI oder Regel) und gespeichert. */
@@ -64,6 +65,7 @@ export async function ensureReviewText(kind: ReviewKind, from: string): Promise<
               last_au: data.stats.load,
               last_vorperiode_au: data.stats.prevLoad,
               last_veraenderung_prozent: data.stats.loadDelta,
+              load_korridor_am_ende: data.stats.zone,
               checkins: data.stats.checkins,
               tage: data.stats.days,
               bestwerte: data.bests.map((b) => ({ uebung: b.name, geschaetztes_1rm_kg: b.e1rm })),

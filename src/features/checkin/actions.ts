@@ -9,7 +9,8 @@ import { computeMetricsFor, recomputeDailyMetrics } from "@/features/today/metri
 import { userToday } from "@/lib/date";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { parseEveningPayload, parseMorningPayload } from "./schema";
+import { track } from "@/features/value/track";
+import { parseMorningPayload } from "./schema";
 
 export type CheckinState = { error?: string };
 
@@ -20,8 +21,11 @@ export async function saveMorningCheckin(
 ): Promise<CheckinState> {
   const user = await getCurrentUser();
   const t = getT(user.locale);
-  const input = parseMorningPayload(formData.get("payload"));
-  if (!input) return { error: t("checkin.errorInvalid") };
+  const parsed = parseMorningPayload(formData.get("payload"));
+  if (!parsed) return { error: t("checkin.errorInvalid") };
+  // „Nein, alles gut“ speichert direkt ohne Schmerzstellen (auch wenn gestern welche vorbelegt waren).
+  const input = formData.get("noPain") === "1" ? { ...parsed, pains: [] } : parsed;
+  const startedAt = Number(formData.get("startedAt"));
 
   const today = userToday(user.timezone);
   const supabase = await createClient();
@@ -74,6 +78,9 @@ export async function saveMorningCheckin(
   }
 
   await recomputeDailyMetrics(user.id, today, today);
+  // Dauer des Check-ins (Ziel: unter 30 Sekunden); unplausible Werte (Uhr falsch, Tab offen gelassen) weglassen.
+  const seconds = Number.isFinite(startedAt) ? (Date.now() - startedAt) / 1000 : NaN;
+  await track(supabase, user.id, "checkin_done", null, seconds > 0 && seconds < 600 ? seconds : null);
 
   // Tägliche Anpassung: heutige Vorschläge an Ampel und Schmerz anpassen (Regeln sofort,
   // Umstellung der Übungen wegen Schmerz durch die KI danach im Hintergrund).
@@ -83,37 +90,6 @@ export async function saveMorningCheckin(
     if (jobs.length > 0) after(() => runSpareJobs(supabase, user.id, today, jobs));
   } catch (error) {
     console.error("[checkin] Tagesanpassung fehlgeschlagen", error instanceof Error ? error.message : error);
-  }
-  redirect("/");
-}
-
-/** Speichert den Abend-Check-in des heutigen Tages. Fließt nur in Insights ein, nicht in die Ampel. */
-export async function saveEveningCheckin(
-  _prev: CheckinState,
-  formData: FormData,
-): Promise<CheckinState> {
-  const user = await getCurrentUser();
-  const t = getT(user.locale);
-  const input = parseEveningPayload(formData.get("payload"));
-  if (!input) return { error: t("evening.errorInvalid") };
-
-  const supabase = await createClient();
-  const { error } = await supabase.from("checkins").upsert(
-    {
-      user_id: user.id,
-      date: userToday(user.timezone),
-      kind: "evening",
-      daily_load: input.dailyLoad,
-      evening_stress: input.stress,
-      evening_energy: input.energy,
-      steps: input.steps,
-      note: input.note || null,
-    },
-    { onConflict: "user_id,date,kind" },
-  );
-  if (error) {
-    console.error("[checkin] Abend nicht gespeichert", error.message);
-    return { error: t("evening.errorSave") };
   }
   redirect("/");
 }

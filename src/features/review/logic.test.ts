@@ -46,17 +46,24 @@ describe("reviewStats", () => {
   it("Woche: erledigt/geplant, Last vs. Vorwoche, Check-ins", () => {
     const sessions = [s("2026-11-17", "done", 60, 5), s("2026-11-23", "done", 60, 6), s("2026-11-25", "planned", 45, null), s("2026-11-26", "cancelled", 30, null)];
     const st = reviewStats(sessions, ["2026-11-23", "2026-11-24", "2026-11-22"], "2026-11-23", "2026-11-30", "2026-11-30");
-    expect(st).toEqual({ done: 1, planned: 2, load: 360, prevLoad: 300, loadDelta: 20, checkins: 2, days: 7 });
+    expect(st).toEqual({ done: 1, planned: 2, load: 360, prevLoad: 300, loadDelta: 20, checkins: 2, days: 7, zone: null });
   });
 });
 
 describe("reviewHint", () => {
-  const base = { done: 4, planned: 4, load: 1000, prevLoad: 1000, loadDelta: 0, checkins: 7, days: 7 };
+  const base = { done: 4, planned: 4, load: 1000, prevLoad: 1000, loadDelta: 0, checkins: 7, days: 7, zone: null };
   it("Lastsprung > 25 % zuerst", () => expect(reviewHint({ ...base, loadDelta: 30, done: 1 })).toBe("load_spike"));
   it("unter 60 % erledigt", () => expect(reviewHint({ ...base, done: 2 })).toBe("few_done"));
   it("wenige Check-ins", () => expect(reviewHint({ ...base, checkins: 4 })).toBe("few_checkins"));
   it("starker Lastabfall", () => expect(reviewHint({ ...base, loadDelta: -50 })).toBe("load_drop"));
   it("sonst stabil", () => expect(reviewHint(base)).toBe("steady"));
+  it("mit Korridor zählt die Zone, nicht die Veränderung", () => {
+    expect(reviewHint({ ...base, loadDelta: 30, zone: "in" })).toBe("steady");
+    expect(reviewHint({ ...base, zone: "above" })).toBe("load_spike");
+    expect(reviewHint({ ...base, zone: "spike" })).toBe("load_spike");
+    expect(reviewHint({ ...base, loadDelta: 0, zone: "below" })).toBe("load_drop");
+    expect(reviewHint({ ...base, done: 1, zone: "below" })).toBe("few_done");
+  });
 });
 
 describe("reviewStats – Fußballtermine", () => {

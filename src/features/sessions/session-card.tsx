@@ -57,7 +57,7 @@ export function SessionCard({
         </span>
         <span className="text-xs text-muted">
           {feedbackDue ? (
-            <span className="font-semibold text-primary">{t("week.feedbackDue")}</span>
+            <span className="font-semibold text-foreground underline decoration-line underline-offset-4">{t("week.feedbackDue")}</span>
           ) : (
             t(`sessionStatus.${session.status}`)
           )}

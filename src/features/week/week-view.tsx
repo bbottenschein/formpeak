@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { addDays, weekdayOf, type WeekHint } from "@/core/load";
+import { addDays, corridorHint, weekdayOf, type WeekHint } from "@/core/load";
 import { SessionCard } from "@/features/sessions/session-card";
 import { Info } from "@/features/ui/info";
+import { LoadCorridor } from "@/features/ui/load-corridor";
 import type { Translate } from "@/lib/i18n/translate";
 import type { WeekData } from "./queries";
 import { WeekBoard, type BoardDay } from "./week-board";
@@ -68,7 +69,8 @@ export function WeekView({ week, today, t }: { week: WeekData; today: string; t:
   });
 
   const todayIndex = week.days.findIndex((d) => d.date === today);
-  const delta = week.load.reference > 0 ? Math.round((week.load.planned / week.load.reference - 1) * 100) : null;
+  // Hinweis zum Korridor nur, solange sich in der Woche noch etwas ändern lässt.
+  const corridorTip = corridorHint(week.corridor);
 
   return (
     <div className="flex flex-col gap-5">
@@ -106,17 +108,9 @@ export function WeekView({ week, today, t }: { week: WeekData; today: string; t:
         </ul>
       )}
 
-      <div className="flex flex-col gap-2 border-t border-line pt-4 text-sm">
-        <div className="flex items-center justify-between gap-2">
-          <span>
-            {t("week.weekLoad", { value: Math.round(week.load.planned).toLocaleString("de-DE") })}
-            {delta != null && <span className="text-muted"> ({delta > 0 ? "+" : delta < 0 ? "−" : "±"}{Math.abs(delta)} %)</span>}
-          </span>
-          <Info title={t("week.loadInfoTitle")}>
-            <p>{t("week.loadInfo")}</p>
-            <p>{t("week.legend")}</p>
-          </Info>
-        </div>
+      <div className="flex flex-col gap-3 border-t border-line pt-4 text-sm">
+        <LoadCorridor acwr={week.corridor.acwr} zone={week.corridor.zone} title={t("corridor.titleWeek")} t={t} compact />
+        {corridorTip && <p className="text-muted">{t(`today2.tips.${corridorTip}`)}</p>}
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           <Link href={`/sessions/new?date=${week.monday < today && today <= sunday ? today : week.monday}&fixture=1`} className="text-muted underline underline-offset-4">
             + {t("week.addFixtureShort")}
@@ -124,6 +118,9 @@ export function WeekView({ week, today, t }: { week: WeekData; today: string; t:
           <Link href="/calendar" className="text-muted underline underline-offset-4">
             {t("week.manageCalendar")}
           </Link>
+          <Info title={t("week.legendTitle")} className="ml-auto">
+            <p>{t("week.legend")}</p>
+          </Info>
         </div>
       </div>
     </div>

@@ -1,22 +1,20 @@
 /** Reine Logik der Check-in-Erinnerungen (getestet in reminders.test.ts). */
 
-export type ReminderKind = "morning" | "evening";
+/** Nur noch die Morgen-Erinnerung – den Abend-Check-in gibt es nicht mehr (docs/MASSNAHMEN.md 4.2). */
+export type ReminderKind = "morning";
 
 /** So lange nach der eingestellten Uhrzeit wird noch erinnert (falls ein Job ausfällt). */
 export const REMINDER_WINDOW_MIN = 180;
 
 export interface ReminderProfile {
   morningReminder: string; // "07:30" oder "07:30:00"
-  eveningReminder: string;
   pushMorning: boolean;
-  pushEvening: boolean;
 }
 
 export interface ReminderState {
   /** Lokale Uhrzeit des Nutzers, "HH:mm". */
   localTime: string;
   morningDone: boolean;
-  eveningDone: boolean;
   /** Heute schon verschickte Erinnerungen. */
   alreadySent: Set<ReminderKind>;
 }
@@ -43,14 +41,6 @@ export function dueReminders(profile: ReminderProfile, state: ReminderState): Re
     inWindow(state.localTime, profile.morningReminder)
   ) {
     due.push("morning");
-  }
-  if (
-    profile.pushEvening &&
-    !state.eveningDone &&
-    !state.alreadySent.has("evening") &&
-    inWindow(state.localTime, profile.eveningReminder)
-  ) {
-    due.push("evening");
   }
   return due;
 }

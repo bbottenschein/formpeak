@@ -10,6 +10,7 @@ import { SESSION_COLUMNS, type SessionRow } from "@/features/sessions/data";
 import { applyFeedback } from "@/features/sessions/feedback-write";
 import { feedbackSchema } from "@/features/sessions/schema";
 import { ROUTINE_KEYS, ROUTINES, type RoutineKey } from "@/features/today/routines";
+import { track } from "@/features/value/track";
 import { recomputeDailyMetrics } from "@/features/today/metrics";
 import { userToday } from "@/lib/date";
 import { MEASURES } from "./prescription";
@@ -74,6 +75,7 @@ export async function finishTraining(sessionId: string, payload: FinishPayload):
     if (!(await writeGymLog(supabase, user.id, sessionId, parsed.data.gym))) return { error: true };
   }
   if (!(await applyFeedback(user.id, session, parsed.data.feedback, today))) return { error: true };
+  await track(supabase, user.id, "training_finish", session.type);
   refresh();
   redirect("/today");
 }
@@ -109,6 +111,7 @@ export async function finishRoutine(key: string, payload: FinishPayload): Promis
     await writeGymLog(supabase, user.id, session.id, parsed.data.gym);
   }
   if (!(await applyFeedback(user.id, session, parsed.data.feedback, today))) return { error: true };
+  await track(supabase, user.id, "training_finish", session.type);
   refresh();
   redirect("/today");
 }

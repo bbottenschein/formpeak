@@ -17,7 +17,8 @@ const LOOKBACK_DAYS = 90;
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-async function firstDataDate(supabase: Supabase, userId: string): Promise<string | null> {
+/** Erster Tag mit Daten (Start der Kalibrierung). */
+export async function firstDataDate(supabase: Supabase, userId: string): Promise<string | null> {
   const [checkin, session] = await Promise.all([
     supabase.from("checkins").select("date").eq("user_id", userId).order("date").limit(1).maybeSingle(),
     supabase.from("sessions").select("date").eq("user_id", userId).order("date").limit(1).maybeSingle(),
@@ -34,7 +35,7 @@ async function loadDailyInput(userId: string, date: string, today: string): Prom
   // Feste Termine müssen als Einheit existieren, damit vergangene Termine in die Last eingehen.
   await ensureFixtures(supabase, userId, from, addDays(date, 14));
 
-  const [sessions, checkins, pains, first, evenings] = await Promise.all([
+  const [sessions, checkins, pains, first] = await Promise.all([
     loadSessions(supabase, userId, from, date),
     supabase
       .from("checkins")
@@ -50,13 +51,6 @@ async function loadDailyInput(userId: string, date: string, today: string): Prom
       .gte("date", from)
       .lte("date", date),
     firstDataDate(supabase, userId),
-    supabase
-      .from("checkins")
-      .select("date, evening_stress")
-      .eq("user_id", userId)
-      .eq("kind", "evening")
-      .gte("date", from)
-      .lte("date", date),
   ]);
   for (const r of [checkins, pains]) {
     if (r.error) throw new Error(`Daten für Kennzahlen nicht lesbar: ${r.error.message}`);
@@ -78,9 +72,6 @@ async function loadDailyInput(userId: string, date: string, today: string): Prom
     painEntries: (pains.data ?? []) as PainEntry[],
     firstDataDate: first,
     today,
-    eveningStress: (evenings.data ?? [])
-      .filter((e) => e.evening_stress != null)
-      .map((e) => ({ date: e.date, stress: e.evening_stress as number })),
   };
 }
 

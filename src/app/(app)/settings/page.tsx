@@ -39,7 +39,7 @@ export default async function SettingsPage() {
   const supabase = await createClient();
   const { data: p } = await supabase
     .from("profiles")
-    .select("display_name, timezone, morning_reminder, evening_reminder, push_morning, push_evening, push_feedback")
+    .select("display_name, timezone, morning_reminder, push_morning, push_feedback")
     .eq("id", user.id)
     .single();
 
@@ -66,9 +66,7 @@ export default async function SettingsPage() {
               displayName: p.display_name,
               timezone: p.timezone,
               morningReminder: p.morning_reminder,
-              eveningReminder: p.evening_reminder,
               pushMorning: p.push_morning,
-              pushEvening: p.push_evening,
               pushFeedback: p.push_feedback,
             }}
           />

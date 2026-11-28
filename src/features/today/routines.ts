@@ -9,6 +9,8 @@ export const ROUTINE_KEYS = [
   "mobility_hip_groin",
   "recovery_flush",
   "activation_md1",
+  "activation_md",
+  "pre_training",
   "acceleration",
   "intervals_4x4",
   "easy_run",
@@ -40,6 +42,8 @@ export interface Routine {
   /** Inhalte (Pflichtinhalte der Off-Season) und wissenschaftliche Grundlage. */
   focus: PlanFocus[];
   basis: BasisKey[];
+  /** Nur als Tagesinhalt (Matchday, vor dem Teamtraining), nie als Plan-Alternative. */
+  dayOnly?: boolean;
 }
 
 export const ROUTINES: Record<RoutineKey, Routine> = {
@@ -93,6 +97,41 @@ export const ROUTINES: Record<RoutineKey, Routine> = {
       { key: "pogo_jumps", reps: "2x10" },
       { key: "strides", reps: "3x20m" },
       { key: "short_sprints", reps: "3x10m" },
+    ],
+  },
+  activation_md: {
+    key: "activation_md",
+    dayOnly: true,
+    minutes: 10,
+    sessionType: "mobility",
+    rpe: 2,
+    intense: false,
+    needs: [],
+    focus: ["mobility"],
+    basis: [],
+    exercises: [
+      { key: "leg_swings", reps: "10_per_side" },
+      { key: "worlds_greatest", reps: "3_per_side" },
+      { key: "glute_bridge", reps: "12" },
+      { key: "pogo_jumps", reps: "2x10" },
+      { key: "strides", reps: "2x20m" },
+    ],
+  },
+  pre_training: {
+    key: "pre_training",
+    dayOnly: true,
+    minutes: 10,
+    sessionType: "mobility",
+    rpe: 3,
+    intense: false,
+    needs: [],
+    focus: ["prevention"],
+    basis: ["copenhagen"],
+    exercises: [
+      { key: "copenhagen_plank", reps: "2x20s_per_side" },
+      { key: "single_leg_balance", reps: "2x30s_per_side" },
+      { key: "side_plank", reps: "2x30s_per_side" },
+      { key: "glute_bridge", reps: "12" },
     ],
   },
   acceleration: {

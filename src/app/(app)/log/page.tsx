@@ -54,13 +54,6 @@ export default async function LogPage() {
           </span>
           <Check done={status.morning} />
         </Link>
-        <Link href="/checkin/evening" className={`${tile} ${status.evening ? "opacity-60" : ""}`} aria-label={`${t("log.evening")}: ${status.evening ? t("log.done") : t("log.open")}`}>
-          <span className="flex flex-col">
-            <span className="eyebrow text-xs">{t("log.checkin")}</span>
-            <span className={tileTitle}>{t("log.eveningShort")}</span>
-          </span>
-          <Check done={status.evening} />
-        </Link>
         <form action={startGymSession} className="contents">
           <button className={tile}>
             <span className={tileTitle}>{t("log.gymShort")}</span>

@@ -4,6 +4,7 @@ import { hasHealthConsent } from "@/features/privacy/consent";
 import { CoachChatClient } from "@/features/coach/coach-chat-client";
 import { AppHeader } from "@/features/shell/app-header";
 import { TabBar } from "@/features/shell/tab-bar";
+import { AppOpen } from "@/features/value/app-open";
 import { hasAnthropicKey } from "@/lib/env.server";
 
 // Der KI-Chat (Server Action) darf länger antworten.
@@ -20,6 +21,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       {/* KI-Chat unten rechts – nur mit API-Schlüssel. */}
       {hasAnthropicKey() && <CoachChatClient />}
       <TabBar />
+      <AppOpen />
     </>
   );
 }

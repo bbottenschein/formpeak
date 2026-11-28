@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getCurrentUser } from "@/features/auth/session";
 import { FrameCard } from "@/features/goals/frame-card";
 import { GoalEditor } from "@/features/goals/goal-editor";
@@ -87,6 +88,10 @@ export default async function GoalsPage() {
         {goal.testKeys.map((k) => (
           <ProgressCard key={k} testKey={k} goal={goal} tests={tests} today={today} t={t} />
         ))}
+        <Link href={`/review?kind=month&from=${today.slice(0, 8)}01`} className="card flex items-center justify-between gap-3">
+          <span className="font-display text-lg font-semibold uppercase tracking-wide">{t("balance.cta")}</span>
+          <span aria-hidden className="text-muted">→</span>
+        </Link>
       </div>
 
       <GoalArchive goals={archive} t={t} />

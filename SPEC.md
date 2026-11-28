@@ -76,7 +76,7 @@ entscheidet, **was** konkret trainiert wird, und erklärt es. Die Ampel kann von
 
 Vorbelegung mit den Werten vom Vortag, damit ein unveränderter Tag nur Bestätigen braucht.
 
-### 3.2 Abend-Check-in
+### 3.2 Abend-Check-in (entfallen am 28.11.2026, siehe docs/AENDERUNGEN.md)
 
 | Feld | Eingabe |
 | --- | --- |
@@ -347,7 +347,7 @@ Profil als Symbol oben rechts.
 | **Heute** (`/today`) | Was mache ich heute? | Ohne Check-in zuerst „Check-in starten“. Termine mit Uhrzeit, der Plan für heute (Einheit mit „Training starten“), höchstens ein Tipp, offenes Feedback |
 | **Ziel** (`/goals`) | Komme ich voran? | Zeitraum oben; **Ziel** (bis zu 3 Schwerpunkte, Enddatum und Beschreibung sofort änderbar) → **Trainingsvolumen** (Umschalter Season / Off-Season + Rahmen) → **Progress** (ein Referenztest pro Schwerpunkt) → **Archiv** früherer Ziele mit Ergebnis. Abschlusstest als feste Einheit in der letzten Woche (nicht an Fußballtagen, nicht direkt vor/nach Spielen); am Zieldatum automatisch bewertet (geschafft/teilweise/nicht geschafft/offen) und archiviert. Bisher: Ohne Ziel: Onboarding (Click-Through). Mit Ziel: ein Ziel (ändern: `?part=goal`), darunter der Trainingsrahmen des aktuellen Modus (Saison: `?part=frame`; Off-Season: eigener Rahmen mit Abschnitten, `/offseason`), Referenztest mit Countdown, Ergebnis eintragen, Vorher-nachher |
 | **Kalender** (`/week`) | Wann ist was? | Wochenleiste: 7 Spalten mit Balken je Einheit (Höhe = Dauer, Fußball gefüllt, eigene umrandet, Tests gestrichelt), Antippen zeigt den Tag; unten Wochenlast vs. Vorwoche. Bisher: Woche mit festen Terminen und geplanten Einheiten, Hinweisen zur Belastung, Einheit planen, Einzeltermin, Serien verwalten, Referenztest-Termine |
-| **+ Erfassen** (`/log`) | Schnell eintragen | Morgen-Check-in, Abend-Check-in, offenes Feedback, Gym-Einheit, Körpermaße |
+| **+ Erfassen** (`/log`) | Schnell eintragen | Morgen-Check-in, offenes Feedback, Gym-Einheit, Körpermaße |
 | Profil (oben rechts, `/settings`) | – | Erinnerungen, Name, Zeitzone, Datenschutz, Admin, Abmelden, Quellen |
 
 **Training** (`/sessions/[id]/train`): Klick-Through Start → Übung 1 → Übung 2 → … → Feedback.
@@ -357,7 +357,7 @@ Gym-Übungen, am Ende Anstrengung, Müdigkeit, Schmerz, Dauer – alles in einem
 **Wenig Text:** Erklärungen stehen hinter einem Info-Symbol (Blatt von unten), nicht dauerhaft im Bild.
 
 Weitere Seiten: `/score` (Aufschlüsselung), `/sources` (Quellen), `/history` (alle Verläufe),
-`/checkin`, `/checkin/evening`, `/sessions/*`, `/calendar` (Serien).
+`/checkin`, `/sessions/*`, `/calendar` (Serien).
 
 ---
 

@@ -5,14 +5,17 @@ import {
   matchdayLabel,
   plannedLoad,
   sessionHints,
+  weekCorridor,
   weekHints,
   weeklyLoad,
+  type WeekCorridor,
   type DailyMetrics,
   type SessionHint,
   type WeekHint,
 } from "@/core/load";
 import { ensureFixtures, loadSessions, toCoreSession, type SessionRow } from "@/features/sessions/data";
 import { createClient } from "@/lib/supabase/server";
+import { firstDataDate } from "@/features/today/metrics";
 
 export interface WeekSession extends SessionRow {
   hints: SessionHint[];
@@ -34,6 +37,8 @@ export interface WeekData {
   plannedLoad: number;
   /** Wochenlast ohne leichte Einheiten und Vergleichswert (Vorwoche/4-Wochen-Schnitt). */
   load: { planned: number; reference: number };
+  /** Wo die Woche mit dem Plan im Load-Korridor endet (docs/MASSNAHMEN.md 1.1). */
+  corridor: WeekCorridor;
   hasSeries: boolean;
 }
 
@@ -48,11 +53,11 @@ export async function getWeek(
   todayMetrics: DailyMetrics | null,
 ): Promise<WeekData> {
   const supabase = await createClient();
-  // Eine Woche davor (Vorwochenlast, MD+n) und eine danach (nächstes Spiel, MD−n).
-  const from = addDays(monday, -7);
+  // Vier Wochen davor (Load-Korridor, Vorwochenlast, MD+n) und eine danach (nächstes Spiel, MD−n).
+  const from = addDays(monday, -28);
   const to = addDays(monday, 13);
-  await ensureFixtures(supabase, userId, from, to);
-  const rows = await loadSessions(supabase, userId, from, to);
+  await ensureFixtures(supabase, userId, addDays(monday, -7), to);
+  const [rows, first] = await Promise.all([loadSessions(supabase, userId, from, to), firstDataDate(supabase, userId)]);
   const core = rows.map(toCoreSession);
 
   const { count } = await supabase
@@ -102,7 +107,9 @@ export async function getWeek(
   return {
     monday,
     days,
-    hints: weekHints(monday, core, today),
+    // Die Wochenlast steht als Load-Korridor da; der 15-%-Hinweis bleibt Regel der Planung.
+    hints: weekHints(monday, core, today).filter((h) => h.code !== "weekly_load_increase"),
+    corridor: weekCorridor(monday, core, today, first),
     plannedLoad: weekSessions
       .filter((s) => s.status !== "cancelled")
       .reduce((sum, s) => sum + plannedLoad(s), 0),

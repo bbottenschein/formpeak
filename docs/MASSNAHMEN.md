@@ -4,6 +4,11 @@ Grundlage ist die Value Proposition in `docs/KONZEPT.md`: End-to-End-Coach neben
 drei Pfeiler **Planen · Steuern · Beweisen**. Jede Maßnahme nennt den Pfeiler und die Kennzahl,
 an der wir den Mehrwert ablesen. Was keinem Pfeiler dient, wird reduziert oder gestrichen.
 
+## Stand
+
+Umgesetzt (28.11.2026): **0.1–0.3** (Messung, „Deine Bilanz“, Admin-Summen), **2.1** (Tagesinhalt),
+**1.1** (Load-Korridor), **4.2** (Check-in mit 5 Tipps, Abend-Check-in entfernt).
+
 ## Entschieden (Q&A 28.11.2026)
 
 Planen vor Warnen · Home + Heute zusammenlegen · Fußball-Englisch für Fachbegriffe ·

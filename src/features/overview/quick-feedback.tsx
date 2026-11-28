@@ -49,7 +49,7 @@ export function QuickFeedback({ sessionId, title, meta }: { sessionId: string; t
           </button>
         ))}
       </div>
-      {saved && <p className="text-sm text-primary">{t("overview.feedbackSaved")}</p>}
+      {saved && <p className="text-sm text-muted">{t("overview.feedbackSaved")}</p>}
     </div>
   );
 }

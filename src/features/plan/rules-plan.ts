@@ -120,7 +120,7 @@ export function rulesAlternative(
   const keep = current.focus.filter((f) => f === "sprint" || f === "prevention");
   const candidates = (Object.keys(ROUTINES) as RoutineKey[])
     .map((k) => ROUTINES[k])
-    .filter((r) => r.key !== current.routineKey && routineTitle(r.key) !== current.title)
+    .filter((r) => !r.dayOnly && r.key !== current.routineKey && routineTitle(r.key) !== current.title)
     .filter((r) => fits(r, allowance, equipment) && (r.sessionType === "mobility" || r.sessionType === "recovery" || allowance.main))
     .filter((r) => keep.every((f) => r.focus.includes(f as never)));
   if (candidates.length === 0) return null;

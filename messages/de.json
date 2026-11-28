@@ -112,7 +112,18 @@
     "statusOpen": "offen bis {date}",
     "statusRedeemed": "eingelöst am {date}",
     "statusExpired": "abgelaufen",
-    "error": "Die Einladung konnte nicht erzeugt werden."
+    "error": "Die Einladung konnte nicht erzeugt werden.",
+    "usage": {
+      "title": "Nutzung pro Woche",
+      "week": "Woche ab",
+      "active": "Aktiv",
+      "checkins": "Check-ins",
+      "checkinSeconds": "Check-in ⌀",
+      "trainings": "Trainings fertig/gestartet",
+      "toStart": "Start bis Training",
+      "feedback": "Feedback-Quote",
+      "note": "Nur Summen über alle Spieler, keine Gesundheitsdaten. ⌀ = Median."
+    }
   },
   "nav": {
     "today": "Heute",
@@ -173,12 +184,8 @@
     "restingHrSkip": "Heute nicht messen",
     "painNoneButton": "Nein, alles gut",
     "painYes": "Ja, Stelle eintragen",
-    "painDone": "Weiter",
-    "summaryTitle": "Passt das so?",
-    "summaryEdit": "Ändern",
-    "summaryNotMeasured": "nicht gemessen",
-    "summaryNoPain": "keine",
-    "editing": "ändern"
+    "editing": "ändern",
+    "addPulse": "+ Ruhepuls messen"
   },
   "bodymap": {
     "chooseRegion": "Wo tut es weh?",
@@ -327,12 +334,10 @@
       "weekly_load_increase": "Geplante Last {percent} % über der Vorwoche – empfohlen sind höchstens 10–15 %."
     },
     "goalTest": "Referenztest: {name}",
-    "loadInfoTitle": "Geplante Last",
-    "loadInfo": "Last = Anstrengung (RPE 0–10) × Minuten, gemessen in AU. Steigt sie mehr als 15 % über die Vorwoche, steigt das Verletzungsrisiko – dann warnt die App.",
-    "weekLoad": "Wochenlast {value} AU",
     "legend": "Balken: gefüllt = Fußball, umrandet = deine Einheiten, gestrichelt = Test. Höhe = Dauer, blass = erledigt. Leichte Mobilität zählt nicht zur Wochenlast.",
     "noCalendarShort": "Feste Fußballtermine anlegen",
-    "addFixtureShort": "Einzeltermin"
+    "addFixtureShort": "Einzeltermin",
+    "legendTitle": "Legende"
   },
   "session": {
     "newTitle": "Einheit planen",
@@ -369,35 +374,6 @@
     "errorInvalid": "Bitte prüf deine Eingaben.",
     "errorSave": "Konnte nicht gespeichert werden. Bitte versuch es noch einmal.",
     "notFound": "Diese Einheit gibt es nicht."
-  },
-  "evening": {
-    "title": "Abend-Check-in",
-    "intro": "Wie war dein Tag außerhalb vom Sport? Dauert 15 Sekunden.",
-    "editIntro": "Du hast heute Abend schon eingecheckt. Hier kannst du die Werte ändern.",
-    "dailyLoad": "Belastung im Alltag",
-    "dailyLoadHint": "Uni, Job, Wege – alles außer Training.",
-    "dailyLoadLow": "ganz ruhig",
-    "dailyLoadHigh": "sehr anstrengend",
-    "stress": "Stress",
-    "stressLow": "entspannt",
-    "stressHigh": "sehr hoch",
-    "energy": "Energie am Abend",
-    "energyLow": "leer",
-    "energyHigh": "voll da",
-    "steps": "Schritte",
-    "note": "Notiz",
-    "notePlaceholder": "Was war heute besonders?",
-    "submit": "Abend-Check-in speichern",
-    "pending": "Wird gespeichert …",
-    "errorInvalid": "Bitte prüf deine Eingaben.",
-    "errorSave": "Der Abend-Check-in konnte nicht gespeichert werden.",
-    "q": {
-      "dailyLoad": "Wie anstrengend war dein Tag außerhalb vom Sport?",
-      "stress": "Wie gestresst warst du heute?",
-      "energy": "Wie viel Energie hast du jetzt noch?",
-      "extras": "Noch etwas?"
-    },
-    "summaryTitle": "Passt das so?"
   },
   "gym": {
     "title": "Übungen",
@@ -464,8 +440,6 @@
   "push": {
     "morningTitle": "Guten Morgen",
     "morningBody": "30 Sekunden Check-in – dann weißt du, was heute sinnvoll ist.",
-    "eveningTitle": "Abend-Check-in",
-    "eveningBody": "Wie war dein Tag? 15 Sekunden.",
     "testTitle": "Es klappt",
     "testBody": "Erinnerungen sind auf diesem Gerät eingeschaltet.",
     "feedbackTitle": "Wie war's?",
@@ -490,7 +464,6 @@
     "iosInstall": "Auf dem iPhone gehen Benachrichtigungen nur, wenn die App auf dem Home-Bildschirm liegt: in Safari auf Teilen → Zum Home-Bildschirm, dann von dort öffnen.",
     "noVapid": "Push ist auf dem Server noch nicht eingerichtet.",
     "morningReminder": "Morgen-Check-in",
-    "eveningReminder": "Abend-Check-in",
     "save": "Speichern",
     "saving": "Wird gespeichert …",
     "saved": "Gespeichert.",
@@ -774,21 +747,11 @@
     "noCheckin": "Noch kein Check-in heute",
     "checkinCta": "Check-in starten",
     "tapForDetails": "Tippen für die Aufschlüsselung",
-    "load": "Belastung",
-    "stress": "Stress",
-    "vsNormal": "{dir} deinem Schnitt",
-    "atNormal": "wie dein Schnitt",
-    "noNormal": "Normalwert ab ca. 4 Wochen",
-    "noNormalStress": "Noch zu wenige Werte",
     "weekTitle": "Deine Woche",
     "trendScore": "Performance · 4 Wochen",
-    "trendLoad": "Belastung · 4 Wochen",
+    "trendLoad": "Load · 4 Wochen",
     "allTrends": "Alle Verläufe",
-    "above": "über",
-    "below": "unter",
     "details": "Woraus sich das ergibt",
-    "loadInfo": "Deine Trainingslast der letzten 7 Tage im Vergleich zu deinem Schnitt der letzten 4 Wochen. Deutlich darüber heißt: Verletzungsrisiko steigt – lieber dosieren.",
-    "stressInfo": "Dein Stress aus den Check-ins der letzten 7 Tage im Vergleich zu den Wochen davor. Viel Stress bremst die Erholung, auch ohne Training.",
     "adjusted": {
       "light_red": "Dein Plan für heute ist angepasst: Erholung statt Belastung.",
       "light_yellow": "Dein Plan für heute ist angepasst: etwas kürzer und leichter.",
@@ -1053,7 +1016,9 @@
       "intervals_4x4": "Freier, grüner Tag – Intervalle bringen deine Ausdauer voran.",
       "easy_run": "Ein lockerer Lauf hilft beim Ziel, ohne dich zu ermüden.",
       "prevention_core": "Kurzes Präventionsprogramm für Oberschenkel, Leiste und Wade.",
-      "strength_full": "Freier, grüner Tag – Zeit für Krafttraining."
+      "strength_full": "Freier, grüner Tag – Zeit für Krafttraining.",
+      "activation_md": "10 Minuten am Morgen wecken Muskeln und Nerven, ohne zu ermüden. Das richtige Warm-up macht ihr vor dem Anpfiff mit dem Team.",
+      "pre_training": "Kurz vor dem Teamtraining: Leiste, Rumpf und Gleichgewicht. Solche Programme senken nachweislich das Risiko für Leisten- und Bänderverletzungen."
     },
     "tips": {
       "pain_red": "Eine Schmerzstelle ist auf Rot. Lass das bitte von einer Ärztin oder einem Physio anschauen, bevor du intensiv trainierst.",
@@ -1061,10 +1026,9 @@
       "feedback_open": "Für {count} Einheit(en) fehlt noch dein Feedback – ohne RPE rechnet die App mit Schätzwerten.",
       "test_due": "Dein Referenztest ist fällig. Mach ihn bei frischen Beinen, am besten an einem freien Tag.",
       "stress_high": "Dein Stress liegt {percent} % über deinem Schnitt. Plan heute bewusst etwas Ruhe ein.",
-      "load_high": "Deine Belastung liegt {percent} % über deinem Schnitt. Steigere diese Woche nicht weiter.",
-      "underload": "Deine Belastung ist seit einiger Zeit niedrig. Steigere langsam, höchstens 10–15 % pro Woche."
+      "week_above": "Mit deinem Plan endet die Woche über dem Korridor. Kürze eine Einheit oder tausche sie gegen Recovery.",
+      "week_below": "Mit deinem Plan endet die Woche unter dem Korridor. Da ist Luft für einen zusätzlichen Reiz."
     },
-    "eveningCta": "Abend-Check-in",
     "toLog": "Jetzt nachtragen"
   },
   "routines": {
@@ -1076,7 +1040,9 @@
       "intervals_4x4": "Intervalle 4 × 4 min",
       "easy_run": "Lockerer Lauf",
       "prevention_core": "Prävention",
-      "strength_full": "Kraft Ganzkörper"
+      "strength_full": "Kraft Ganzkörper",
+      "activation_md": "Matchday-Aktivierung",
+      "pre_training": "Prävention vor dem Training"
     },
     "exercises": {
       "hip_flexor_stretch": "Hüftbeuger-Dehnung im Ausfallschritt",
@@ -1127,7 +1093,9 @@
       "4x5": "4 × 5",
       "3x6": "3 × 6",
       "3x8_per_side": "3 × 8 je Seite",
-      "3x8": "3 × 8"
+      "3x8": "3 × 8",
+      "2x20m": "2 × 20 m",
+      "2x20s_per_side": "2 × 20 s pro Seite"
     },
     "seconds": "{value} s",
     "minutes": "{value} min",
@@ -1199,7 +1167,6 @@
     "title": "Erfassen",
     "intro": "Schnell eintragen.",
     "morning": "Morgen-Check-in",
-    "evening": "Abend-Check-in",
     "done": "erledigt",
     "open": "offen",
     "feedback": "Feedback offen",
@@ -1218,8 +1185,7 @@
     "planShort": "Einheit planen",
     "bodyInfo": "Für die Ziele Muskelaufbau und Gewichtsabnahme. Am besten morgens nach dem Aufstehen messen – die App bildet daraus Wochenschnitte.",
     "checkin": "Check-in",
-    "morningShort": "Morgen",
-    "eveningShort": "Abend"
+    "morningShort": "Morgen"
   },
   "header": {
     "profile": "Profil"
@@ -1239,7 +1205,6 @@
     "noGoal": "Leg ein Ziel fest – dann plant die App deine Woche mit passenden Einheiten.",
     "goalCta": "Ziel festlegen",
     "today": "Dein Plan für heute",
-    "todayNone": "Heute ist keine Zusatzeinheit geplant – Erholung gehört zum Plan.",
     "exercises": "Übungen",
     "start": "Starten",
     "targetRpe": "Ziel-RPE {value}",
@@ -1261,7 +1226,9 @@
       "intervals_4x4": "Spielferner, freier Tag – Intervalle bringen deine Ausdauer voran.",
       "easy_run": "Ein lockerer Lauf bringt dich voran, ohne dich vor dem Training zu ermüden.",
       "prevention_core": "Kurzes Präventionsprogramm für Oberschenkel, Leiste und Wade.",
-      "strength_full": "Spielferner Tag – genug Abstand zum Spiel für schwere Beinübungen."
+      "strength_full": "Spielferner Tag – genug Abstand zum Spiel für schwere Beinübungen.",
+      "activation_md": "Kurz aktivieren am Spieltag, ohne zu ermüden.",
+      "pre_training": "Kurze Prävention für Leiste, Rumpf und Gleichgewicht vor dem Teamtraining."
     },
     "how": {
       "hip_flexor_stretch": "Im tiefen Ausfallschritt das Becken nach vorn schieben, bis du vorne an der Hüfte des hinteren Beins ziehst.",
@@ -1447,12 +1414,12 @@
     "weekTitle": "Deine Woche",
     "monthTitle": "Dein {month}",
     "done": "erledigt",
-    "load": "Last vs. davor",
+    "load": "Load",
     "bests": "Bestwerte",
     "checkins": "Check-ins",
     "writing": "Rückblick wird geschrieben …",
     "details": "Details",
-    "info": "Erledigt = absolvierte Einheiten von allen geplanten (ohne die, die die App nach deinem Check-in gestrichen hat). Last = Anstrengung × Minuten im Vergleich zum Zeitraum davor. Bestwerte = neues bestes geschätztes Maximalgewicht einer Gym-Übung.",
+    "info": "Erledigt = absolvierte Einheiten von allen geplanten (ohne die, die die App nach deinem Check-in gestrichen hat). Load = wo du am Ende des Zeitraums im Load-Korridor stehst. Bestwerte = neues bestes geschätztes Maximalgewicht einer Gym-Übung.",
     "pageTitle": "Rückblick",
     "bestsTitle": "Neue Bestwerte",
     "noBests": "Diesmal keine neuen Bestwerte.",
@@ -1463,7 +1430,13 @@
       "few_done": "Einige Einheiten sind ausgefallen – lieber weniger planen und alles schaffen als viel planen und wenig schaffen.",
       "few_checkins": "Mehr Check-ins machen deinen Plan genauer – 30 Sekunden am Morgen reichen.",
       "load_drop": "Deine Last ist deutlich gesunken – steig nächste Woche behutsam wieder ein, damit der Anstieg später keine Spitze wird.",
-      "steady": "Gute, gleichmäßige Woche – genau so weitermachen."
+      "steady": "Gleichmäßig trainiert und im Korridor – genau so weitermachen."
+    },
+    "zone": {
+      "below": "darunter",
+      "in": "im Korridor",
+      "above": "darüber",
+      "spike": "weit darüber"
     }
   },
   "coach": {
@@ -1478,5 +1451,68 @@
     "thinking": "Denkt nach …",
     "error": "Das hat nicht geklappt. Bitte nochmal versuchen.",
     "clear": "Neu"
+  },
+  "corridor": {
+    "title": "Load",
+    "titleWeek": "Load · Woche mit Plan",
+    "zone": {
+      "below": "Unter dem Korridor",
+      "in": "Im Korridor",
+      "above": "Über dem Korridor",
+      "spike": "Weit über dem Korridor"
+    },
+    "action": {
+      "below": "Luft für mehr Reize",
+      "in": "Passt so",
+      "above": "Etwas bremsen",
+      "spike": "Bremsen"
+    },
+    "calibrating": "Korridor ab ca. 4 Wochen",
+    "infoTitle": "Load-Korridor",
+    "info": "Deine Trainingslast der letzten 7 Tage im Verhältnis zum Wochenschnitt der 4 Wochen davor. Im Korridor (0,8 bis 1,3) wirst du besser, ohne dich zu überlasten. Darunter setzt die App bewusst mehr Reize, darüber bremst sie.",
+    "infoValue": "Aktuell: {value}",
+    "infoLimits": "Grundlage ist der ACWR (acute:chronic workload ratio). Er ist ein Richtwert und wissenschaftlich umstritten – deshalb entscheidet er nie allein."
+  },
+  "day": {
+    "matchdayTitle": "Matchday",
+    "matchdayPre": "Heute zählt das Spiel. Vorher nur kurz aktivieren.",
+    "matchdayPost": "Nach dem Spiel: Feedback in 5 Sekunden, dann ist Feierabend. Morgen steht Recovery an.",
+    "recoveryTitle": "Recovery",
+    "preTrainingTitle": "Vor dem Teamtraining",
+    "restTitle": "Heute frei",
+    "restWhyTitle": "Warum heute frei?",
+    "rest": {
+      "before_match": "Morgen ist Spiel. Frische Beine bringen dir mehr als eine Zusatzeinheit.",
+      "recover": "Deine Werte sagen: Erholung bringt dich heute weiter als Training.",
+      "planned": "Ruhetage gehören zum Plan. Besser wirst du in der Erholung nach dem Reiz.",
+      "offseason_recover": "Off-Season, Erholungsphase: Pause ist jetzt das Training."
+    },
+    "restShort": {
+      "before_match": "Frische Beine fürs Spiel",
+      "recover": "Erholung geht vor",
+      "planned": "Erholung ist Teil des Plans",
+      "offseason_recover": "Erholungsphase"
+    },
+    "optional": "Wenn du magst: {title} · {minutes} min"
+  },
+  "balance": {
+    "title": "Deine Bilanz",
+    "cta": "Deine Bilanz",
+    "plan": "Planen",
+    "steer": "Steuern",
+    "prove": "Beweisen",
+    "done": "{count} Einheiten aus deinem Plan erledigt",
+    "completion": "{value} % deines Plans umgesetzt",
+    "corridor": "{in} von {weeks} Wochen im Load-Korridor",
+    "corridorCalibrating": "Load-Korridor ab ca. 4 Wochen Daten",
+    "brakes": "{count}× gebremst nach deinem Check-in",
+    "painDays": "{count} Tage mit Schmerzeintrag",
+    "noPain": "Keine Schmerztage",
+    "bests": "{count} neue Bestwerte",
+    "checkins": "Check-ins an {value} % der Tage",
+    "feedback": "Feedback zu {value} % der Termine",
+    "northStar": "Wochen im Korridor mit mindestens 80 % erledigtem Plan (von {weeks})",
+    "info": "Was die App in diesem Zeitraum für dich getan hat – nach den drei Pfeilern: Planen (dein Plan und wie viel du davon umgesetzt hast), Steuern (Load-Korridor, Bremsungen, Schmerz) und Beweisen (Bestwerte und Referenztests seit Zielbeginn).",
+    "northStarInfo": "Die große Zahl ist die Hauptkennzahl der App: Wochen, in denen deine Belastung im Korridor lag und du mindestens 80 % deines Plans geschafft hast. Genau so wirst du nachhaltig besser."
   }
 }

@@ -15,3 +15,4 @@ export * from "./guardrails";
 export * from "./weekly-load";
 export * from "./daily-adjust";
 export * from "./offseason";
+export * from "./corridor";

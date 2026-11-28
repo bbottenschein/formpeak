@@ -1,5 +1,6 @@
 import "server-only";
-import { addDays, type IsoDate } from "@/core/load";
+import { addDays, loadZone, projectedAcwr, type IsoDate } from "@/core/load";
+import { firstDataDate } from "@/features/today/metrics";
 import { best1rm, type GymSet } from "@/features/gym/logic";
 import { loadSessions, toCoreSession } from "@/features/sessions/data";
 import type { createClient } from "@/lib/supabase/server";
@@ -42,8 +43,10 @@ interface SetRow {
 export async function getReviewData(supabase: Supabase, userId: string, kind: ReviewKind, from: IsoDate, today: IsoDate): Promise<ReviewData> {
   const to = periodEnd(kind, from);
   const days = Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-  const [rows, { data: checkins }, { data: gym }, { data: tests }] = await Promise.all([
-    loadSessions(supabase, userId, addDays(from, -days), addDays(to, -1)),
+  // Mindestens 28 Tage vor dem Ende laden – für den Load-Korridor am Ende des Zeitraums.
+  const loadFrom = addDays(from, -Math.max(days, 28 - days));
+  const [rows, { data: checkins }, { data: gym }, { data: tests }, first] = await Promise.all([
+    loadSessions(supabase, userId, loadFrom, addDays(to, -1)),
     supabase.from("checkins").select("date").eq("user_id", userId).eq("kind", "morning").gte("date", from).lt("date", to),
     supabase
       .from("session_exercises")
@@ -52,10 +55,13 @@ export async function getReviewData(supabase: Supabase, userId: string, kind: Re
       .lt("sessions.date", to)
       .limit(1000),
     supabase.from("goal_tests").select("test_key, value, date").eq("user_id", userId).eq("status", "done").gte("date", from).lt("date", to),
+    firstDataDate(supabase, userId),
   ]);
 
   const sessions = rows.map((r) => ({ ...toCoreSession(r), adjusted: r.adjustment != null }));
-  const stats = reviewStats(sessions, (checkins ?? []).map((c) => c.date), from, to, today);
+  const end = addDays(to, -1) < today ? addDays(to, -1) : today;
+  const zone = loadZone(projectedAcwr(sessions, end, today, first));
+  const stats = reviewStats(sessions, (checkins ?? []).map((c) => c.date), from, to, today, zone);
 
   // Bestwerte: bestes 1RM im Zeitraum über dem besten davor (erstes Mal zählt nicht).
   const before = new Map<string, number>();

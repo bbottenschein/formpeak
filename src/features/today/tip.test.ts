@@ -40,13 +40,19 @@ describe("pickTip", () => {
     expect(pickTip({ ...all, metrics: metrics({ light: "red" }) })?.code).toBe("light_red");
     expect(pickTip({ ...all, metrics: metrics() })).toEqual({ code: "feedback_open", count: 2 });
     expect(pickTip({ ...all, metrics: metrics(), openFeedback: 0 })?.code).toBe("test_due");
+    expect(pickTip({ ...all, metrics: metrics(), openFeedback: 0, testDueInDays: 3, corridor: "week_above" })?.code).toBe("week_above");
     expect(pickTip({ ...all, metrics: metrics(), openFeedback: 0, testDueInDays: 3 })?.code).toBe("week_hint");
+  });
+
+  it("Load-Korridor: darunter erst nach Stress-Trend", () => {
+    expect(pickTip({ ...base, metrics: metrics(), corridor: "week_below" })?.code).toBe("week_below");
+    expect(pickTip({ ...base, metrics: metrics({ stressDelta: 30 }), corridor: "week_below" })?.code).toBe("stress_high");
   });
 
   it("Trends erst ab 20 % über dem Normalwert", () => {
     expect(pickTip({ ...base, metrics: metrics({ stressDelta: 19 }) })).toBeNull();
     expect(pickTip({ ...base, metrics: metrics({ stressDelta: 20 }) })).toEqual({ code: "stress_high", percent: 20 });
-    expect(pickTip({ ...base, metrics: metrics({ loadDelta: 25 }) })).toEqual({ code: "load_high", percent: 25 });
-    expect(pickTip({ ...base, metrics: metrics({ underload: true }) })?.code).toBe("underload");
+    // Last und Unterlast laufen nur noch über den Korridor der Woche.
+    expect(pickTip({ ...base, metrics: metrics({ loadDelta: 25, underload: true }) })).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { matchdayContext, mondayOf, offseasonWeek } from "@/core/load";
+import { corridorHint, matchdayContext, mondayOf, offseasonWeek } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
 import { getCheckinStatus } from "@/features/checkin/queries";
 import { getGoal, getGoalWithTests } from "@/features/goals/queries";
@@ -14,6 +14,8 @@ import { autoStartStatus, getPlannedExercises, getWeekPlan } from "@/features/pl
 import { SessionCard, hintText } from "@/features/sessions/session-card";
 import { computeMetricsFor } from "@/features/today/metrics";
 import { suggestRoutine } from "@/features/today/routines";
+import { dayContent } from "@/features/today/day-content";
+import { DayContentCard } from "@/features/today/day-content-card";
 import { pickTip, type Tip } from "@/features/today/tip";
 import { getWeek } from "@/features/week/queries";
 import { formatLongDate, userToday, zonedParts } from "@/lib/date";
@@ -30,7 +32,6 @@ function tipText(tip: Tip, t: Translate): string {
     case "feedback_open":
       return t("today2.tips.feedback_open", { count: tip.count });
     case "stress_high":
-    case "load_high":
       return t(`today2.tips.${tip.code}`, { percent: tip.percent });
     case "week_hint":
       return tip.hint.code === "weekly_load_increase"
@@ -79,21 +80,34 @@ export default async function TodayPage() {
   const openToday = openFeedback.filter((s) => s.date === today);
   const openIds = new Set(openToday.map((s) => s.id));
   const matchDates = week.days.flatMap((d) => d.sessions).filter((s) => s.type === "match" && s.status !== "cancelled").map((s) => s.date);
+  const md = matchdayContext(today, matchDates);
+  const restPhase = off ? offseasonWeek(off.phase, today).block === "recover" : false;
   const routine = suggestRoutine({
     goalType: goal?.type ?? null,
     light: metrics.light,
-    md: matchdayContext(today, matchDates),
+    md,
     hasFixtureToday: todaySessions.some((s) => s.is_fixture),
     equipment: frame?.equipment ?? [],
   });
+  // Jeder Tag hat einen Inhalt – auch ohne Zusatzeinheit im Plan (docs/MASSNAHMEN.md 2.1).
+  const matchToday = todaySessions.find((s) => s.type === "match");
+  const content = dayContent({
+    md,
+    light: metrics.light,
+    matchStart: matchToday?.start_time?.slice(0, 5) ?? null,
+    hasMatchToday: Boolean(matchToday),
+    hasTrainingToday: todaySessions.some((s) => s.type === "training"),
+    now: nowTime,
+    restPhase,
+  });
   const tip = pickTip({
     metrics,
-    openFeedback: openFeedback.length,
+    // Heutiges Feedback steht schon direkt unter „Dein Tag“ – der Tipp nennt nur ältere.
+    openFeedback: openFeedback.filter((s) => s.date < today).length,
     weekHints: week.hints,
     testDueInDays: testSchedule(tests, today).daysUntil,
-    restPhase: off ? offseasonWeek(off.phase, today).block === "recover" : false,
+    corridor: corridorHint(week.corridor, restPhase),
   });
-  const evening = zonedParts(new Date(), user.timezone).hour >= 17;
 
   return (
     <section className="flex flex-col gap-6">
@@ -142,7 +156,7 @@ export default async function TodayPage() {
           ) : planToday.length > 0 ? (
             planToday.map((s) => <PlannedSessionCard key={s.id} session={s} exercises={exercises[s.id] ?? []} today={today} t={t} />)
           ) : (
-            <p className="text-sm text-muted">{t("plan.todayNone")}</p>
+            <DayContentCard content={content} t={t} />
           )}
           {removedToday.map((s) => (
             <div key={s.id} className="flex items-center gap-1.5 text-sm text-muted">
@@ -154,6 +168,8 @@ export default async function TodayPage() {
           ))}
         </div>
       )}
+
+      {!planned && !routine && <DayContentCard content={content} t={t} />}
 
       {!planned && routine && (
         <div className="flex flex-col gap-2">
@@ -198,11 +214,6 @@ export default async function TodayPage() {
         </div>
       )}
 
-      {evening && !status.evening && (
-        <Link href="/checkin/evening" className="btn-secondary text-center">
-          {t("today2.eveningCta")}
-        </Link>
-      )}
     </section>
   );
 }

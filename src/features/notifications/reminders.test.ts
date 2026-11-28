@@ -3,14 +3,11 @@ import { dueFeedback, dueReminders, inWindow, todayLine, type ReminderProfile, t
 
 const profile: ReminderProfile = {
   morningReminder: "07:30:00",
-  eveningReminder: "21:00:00",
   pushMorning: true,
-  pushEvening: true,
 };
 const state = (extra: Partial<ReminderState> = {}): ReminderState => ({
   localTime: "07:45",
   morningDone: false,
-  eveningDone: false,
   alreadySent: new Set(),
   ...extra,
 });
@@ -40,10 +37,8 @@ describe("dueReminders", () => {
     expect(dueReminders({ ...profile, pushMorning: false }, state())).toEqual([]);
   });
 
-  it("Abend fällig ab der Abendzeit", () => {
-    expect(dueReminders(profile, state({ localTime: "21:10", morningDone: true }))).toEqual(["evening"]);
-    expect(dueReminders(profile, state({ localTime: "20:59", morningDone: true }))).toEqual([]);
-    expect(dueReminders(profile, state({ localTime: "21:10", eveningDone: true, morningDone: true }))).toEqual([]);
+  it("abends keine Erinnerung mehr (Abend-Check-in entfällt)", () => {
+    expect(dueReminders(profile, state({ localTime: "21:10", morningDone: true }))).toEqual([]);
   });
 
   it("vor der Morgenzeit nichts", () => {
