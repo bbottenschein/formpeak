@@ -88,15 +88,49 @@ erzeugt nur einen Tipp-Text.
 | 5.4 | Kalender: Zähler und Wochenfokus in eine Zeile, „Neu planen“ als Link; Fokus aus allen Schwerpunkten |
 | 5.5 | Ziel: nur gewählte Schwerpunkte groß, Ändern über „Bearbeiten“ |
 
+## 6. Neue Funktionen (Erweiterungen)
+
+Aufwand: ● klein · ●● mittel · ●●● groß.
+
+| # | Funktion | Pfeiler | Kennzahl | Aufwand |
+| --- | --- | --- | --- | --- |
+| P1 | Ausgleich nach Spielminuten: Bank/Kurzeinsatz → Ausgleichsreiz MD+1/+2, Startelf → Recovery | Planen/Steuern | Korridor bei wenig Einsatzzeit | ● |
+| P2 | Spielplan-Import (fussball.de/iCal) | Planen | Aktivierung Woche 1 | ●● |
+| P3 | Englische Wochen: eigener Mikrozyklus bei zwei Spielen | Steuern | Wochen über dem Korridor | ● |
+| P4 | Saisonplanung (Vorbereitung, Hinrunde, Winterpause, Rückrunde) | Planen | Testverbesserung pro Phase | ●● |
+| P5 | Alltag im Plan: Tage als „voll“ markieren (Arbeit, Prüfung, Reise) | Planen | Umsetzungsquote | ● |
+| P6 | Trainingsort heute (zuhause, Hotel, Platz) passt Übungen an | Planen | Umsetzungsquote | ● |
+| P7 | Übungsvideos/Animationen | Planen | Abbrüche im Training | ●● |
+| P8 | Offline-Training mit späterem Sync | Planen | Trainings fertig/gestartet | ●● |
+| S1 | Sprint-Dosis: 1–2 Läufe nahe Höchstgeschwindigkeit pro Woche sicherstellen | Steuern | Wochen mit Sprint-Dosis | ● |
+| S2 | Rückkehr nach Verletzung: Stufenplan mit Kriterien, Physio-Freigabe | Steuern | Rückfälle, Tage bis Rückkehr | ●● |
+| S3 | Krankheitsmodus mit Rückkehr-Woche | Steuern | Ausfalltage | ● |
+| S4 | Was-wäre-wenn beim Planen (Korridor-Vorschau) | Steuern | Wochen im Korridor | ● |
+| S5 | Apple Health / Health Connect / Waage (zurückgestellt) | Steuern | Check-in-Dauer | ●●● |
+| S6 | GPS-Uhr fürs Match (Garmin, Polar, Apple Watch) | Steuern | Genauigkeit Last | ●●● |
+| S7 | Zyklus-Tracking (optional, standardmäßig aus) | Steuern | Nutzung Spielerinnen | ●● |
+| B1 | Messen mit dem Handy: Sprintzeit und Sprunghöhe per Video | Beweisen | Durchgeführte Tests | ●●● |
+| B2 | Eigene Muster („an Tagen mit Score > 70 spielst du besser“) | Beweisen | Retention | ●● |
+| B3 | Saisonbericht als teilbare Karte/PDF | Beweisen | Teilungen | ●● |
+| B4 | Vergleichswerte nach Liga (nur mit geprüften Studien) | Beweisen | Ziele erreicht | ●● |
+| B5 | Ziel-Prognose im Wochenrhythmus | Beweisen | Öffnung Progress | ● |
+| C1 | Sonntags-Briefing mit Plan-Bestätigung | Planen | Umsetzungsquote | ● |
+| C2 | Wissen in 30 Sekunden pro Einheit, mit Quelle | Vertrauen | Tauschquote | ● |
+| C3 | Mitspieler einladen, Team-Challenge (nur Summen) | Wachstum | Einladungen | ●● |
+| C4 | Trainer-Modus (zurückgestellt) | Wachstum | Teams | ●●● |
+| C5 | Widget und Uhr (nativ) | Nutzung | Check-in-Quote | ●●● |
+
 ## Später (zurückgestellt)
 
 Apple Health (Puls) und FitDays (Gewicht) per Kurzbefehl, Trainer-Modus.
 
 ## Reihenfolge
 
-1. **0.1–0.3** Messung, damit jeder Umbau seinen Mehrwert zeigen muss.
-2. **2.1, 1.1, 4.2** Schnelle Wirkung: Tagesinhalt, Korridor, kurzer Check-in.
-3. **1.2, 1.3, 1.4, 1.5** Steuern in beide Richtungen – der Kern der Value Proposition.
-4. **4.1, 3.1, 5.x** Startbildschirm, Progress, Sprache.
-5. **4.3, 4.4, 2.3, 2.4, 2.5** Nutzung und Training.
-6. **3.2–3.4, 2.2, 2.6, 2.7, 4.5–4.7** Ausbau.
+1. ~~**0.1–0.3** Messung~~ (erledigt 28.11.2026)
+2. ~~**2.1, 1.1, 4.2** Tagesinhalt, Korridor, kurzer Check-in~~ (erledigt 28.11.2026)
+3. **1.2–1.5 + S1** Steuern in beide Richtungen mit Sprint-Dosis – der Kern der Value Proposition.
+4. **P1, C1** Ausgleich nach Spielminuten, Sonntags-Briefing (2.3).
+5. **4.1, 3.1, 5.x** Startbildschirm, Progress, Sprache.
+6. **P2, B2** Spielplan-Import, eigene Muster.
+7. **4.3, 4.4, 2.4, 2.5** Nutzung und Training.
+8. Rest nach Messwerten aus 0.

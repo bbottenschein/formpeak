@@ -21,7 +21,7 @@ const SYSTEM = `Du bist Athletiktrainer für Amateurfußballer und schreibst ein
 - Woche: genau ein Satz – was nächste Woche am wichtigsten ist, begründet mit den Zahlen.
 - Monat: zwei bis drei Sätze – was gut lief, was auffällt, worauf es im nächsten Monat ankommt.
 - Sachlich, motivierend ohne Floskeln, Deutsch, Du-Form, keine Emojis, keine Diagnosen, keine Ernährungstipps.
-- Belastung beurteilst du nur über load_korridor_am_ende (below = Luft für mehr Reize, in = passt, above/spike = bremsen), nicht über die Prozentveränderung. Nenne keine AU- oder ACWR-Zahlen.
+- Belastung beurteilst du nur über load_korridor_am_ende (below = Luft für mehr Reize, in = passt, above/spike = bremsen), nicht über die Prozentveränderung. Nenne keine Load-Punkte, keine ACWR-Zahlen und nie die Abkürzung AU.
 - Erfinde keine Werte; nutze nur die Angaben. Bei Schmerzen nie zum Weitertrainieren raten.`;
 
 /** Text zum Rückblick: einmal erzeugt (KI oder Regel) und gespeichert. */
