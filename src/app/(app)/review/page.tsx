@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Rückblick" };
 // Der Text des Rückblicks entsteht beim ersten Öffnen (KI).
 export const maxDuration = 120;
 
-const num = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 1 });
+const num = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
 
 /** Rückblick einer Woche oder eines Monats mit Bestwerten und Referenztests. */
 export default async function ReviewPage({ searchParams }: PageProps<"/review">) {
