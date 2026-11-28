@@ -1,6 +1,7 @@
 import { diffDays } from "@/core/load";
 import { Info } from "@/features/ui/info";
 import type { Translate } from "@/lib/i18n/translate";
+import { forecast, roundForUnit, type Point } from "./forecast";
 import type { ArchivedGoal } from "./lifecycle";
 import { estimated1rmFrom5rm, progress, testSchedule, type TestEntry } from "./progress";
 import type { GoalInput } from "./schema";
@@ -10,6 +11,8 @@ import { lowerIsBetter, SELF_TESTS, type TestKey } from "./tests";
 const date = (d: string) =>
   new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 const num = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+const shortDate = (d: string) => new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : "±"}${Math.abs(n).toLocaleString("de-DE", { maximumFractionDigits: 2 })}`;
 
 /** Zeitraum des Ziels oben: „27.11.2026 – 31.03.2027 · noch 18 Wochen“. */
 export function GoalPeriod({ startsOn, targetDate, today, t }: { startsOn: string; targetDate: string | null; today: string; t: Translate }) {
@@ -29,12 +32,15 @@ export function ProgressCard({
   tests,
   today,
   t,
+  intermediates = [],
 }: {
   testKey: TestKey;
   goal: GoalInput;
   tests: TestEntry[];
   today: string;
   t: Translate;
+  /** Zwischenwerte aus dem Training seit Zielbeginn (3.2). */
+  intermediates?: Point[];
 }) {
   const relevant = tests.filter((x) => x.testKey === testKey);
   const schedule = testSchedule(relevant, today);
@@ -44,6 +50,11 @@ export function ProgressCard({
   const prog = progress(values, target, lowerIsBetter(testKey, goal.type));
   const reached = prog?.towardTargetPct === 100;
   const name = t(`goal.tests.${testKey}.name`);
+  // Zwischenwert nach dem letzten Test und Prognose aus Tests + Zwischenwerten (3.2, 3.3).
+  const lastTest = schedule.done.at(-1)?.date ?? null;
+  const between = intermediates.filter((p) => !lastTest || p.date > lastTest).at(-1) ?? null;
+  const points: Point[] = [...schedule.done.map((d) => ({ date: d.date!, value: d.value!, estimated: false })), ...intermediates];
+  const fc = forecast(points, target, goal.targetDate, lowerIsBetter(testKey, goal.type), today);
 
   return (
     <div className="card flex flex-col gap-3">
@@ -99,6 +110,31 @@ export function ProgressCard({
         </div>
       ) : (
         values.length === 1 && <p className="text-sm text-muted">{t("goalView.startValue", { value: num(values[0]), unit })}</p>
+      )}
+
+      {between && (
+        <p className="text-sm">
+          {t("forecast.between", { value: num(between.value), unit, date: shortDate(between.date) })}
+        </p>
+      )}
+
+      {fc.status !== "reached" && (
+        <div className="flex items-start justify-between gap-2 border-t border-line pt-2">
+          <p className="text-sm">
+            {fc.status === "on_track" && fc.projected != null
+              ? t("forecast.onTrack", { value: num(roundForUnit(fc.projected, unit)), unit, date: shortDate(goal.targetDate!) })
+              : fc.status === "behind" && fc.projected != null
+                ? t("forecast.behind", { value: num(roundForUnit(fc.projected, unit)), unit, date: shortDate(goal.targetDate!), target: num(target!) })
+                : fc.perWeek != null
+                  ? t("forecast.perWeek", { value: signed(fc.perWeek), unit })
+                  : t("forecast.tooEarly")}
+            {fc.uncertain && fc.projected != null && <span className="text-muted"> {t("forecast.uncertain")}</span>}
+          </p>
+          <Info title={t("forecast.title")}>
+            <p>{t("forecast.info")}</p>
+            {intermediates.length > 0 && <p>{t(`forecast.source.${testKey === "body_weight" || testKey === "waist" ? "body" : "gym"}`)}</p>}
+          </Info>
+        </div>
       )}
     </div>
   );

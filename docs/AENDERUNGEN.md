@@ -248,3 +248,17 @@ Umsetzung von `docs/MASSNAHMEN.md` P4 (und der Rest von 1.3).
   „Vorbereitung · Woche 3 von 5 · noch 3 Wo. bis zum ersten Spiel“ / „Taper vor dem ersten Spiel“),
   Karte unter Ziel, Wochenfokus des Regel-Plans.
 - Keine Migration nötig (`season_phases` hatte die Phasen schon).
+
+## Zwischenwerte und Ziel-Prognose (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` 3.2 und 3.3 (`src/features/goals/forecast.ts`).
+
+- **Zwischenwerte** zwischen den Referenztests unter Ziel → Progress: für Kniebeuge/Bankdrücken
+  (5er-Maximum) das geschätzte 5RM aus dem besten Satz je Einheit (Epley, 5RM = 1RM × 30/35), für
+  Körpergewicht und Taillenumfang der Wochenschnitt. Sprint, Sprung und Ausdauer haben keine
+  Zwischenwerte – dort zählt nur der Test.
+- **Prognose** je Test aus Tests und Zwischenwerten: Trend per kleinsten Quadraten, über den
+  beobachteten Zeitraum hinaus mit halbem Tempo fortgeschrieben (Fortschritt wird langsamer).
+  „Auf Kurs: Prognose … bis …“ oder „Bei aktuellem Tempo … – Ziel …“; ohne Zieldatum das Tempo pro
+  Woche; erst ab zwei Werten mit mindestens 2 Wochen Abstand; „vorläufig“, wenn das Zieldatum mehr
+  als doppelt so weit entfernt ist wie der beobachtete Zeitraum. Gerundet auf die Messgenauigkeit.

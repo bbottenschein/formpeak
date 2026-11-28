@@ -13,7 +13,7 @@ import { SeasonCard } from "@/features/season/season-card";
 import { getSeasonPhases } from "@/features/season/queries";
 import { getRatedMatches } from "@/features/value/queries";
 import { archiveIfEnded, getArchive } from "@/features/goals/lifecycle";
-import { getGoal, getGoalWithTests } from "@/features/goals/queries";
+import { getGoal, getGoalWithTests, getIntermediates } from "@/features/goals/queries";
 import { emptyGoal } from "@/features/goals/schema";
 import { ModeToggle } from "@/features/offseason/mode-toggle";
 import { getOffseason } from "@/features/offseason/queries";
@@ -62,6 +62,8 @@ export default async function GoalsPage() {
   }
 
   const startsOn = meta?.starts_on ?? (meta?.created_at as string | undefined)?.slice(0, 10) ?? today;
+  // Zwischenwerte aus dem Training seit Zielbeginn (docs/MASSNAHMEN.md 3.2).
+  const intermediates = await getIntermediates(user.id, goal.testKeys, startsOn);
   return (
     <section className="flex flex-col gap-7">
       <div>
@@ -103,7 +105,7 @@ export default async function GoalsPage() {
           </Info>
         </div>
         {goal.testKeys.map((k) => (
-          <ProgressCard key={k} testKey={k} goal={goal} tests={tests} today={today} t={t} />
+          <ProgressCard key={k} testKey={k} goal={goal} tests={tests} today={today} t={t} intermediates={intermediates[k] ?? []} />
         ))}
         {consistency.rate != null && (
           <div className="flex items-center justify-between gap-2 border-y border-line py-2.5 text-sm">

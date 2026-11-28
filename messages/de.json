@@ -1690,5 +1690,19 @@
       "taper": "Letzte Woche vor dem ersten Pflichtspiel: weniger Umfang, kurz und knackig – frisch ins Spiel.",
       "deload": "Entlastungswoche: weniger Sätze und kürzere Einheiten, damit die Erholung aufholt."
     }
+  },
+  "forecast": {
+    "title": "Prognose",
+    "between": "Zwischenstand (geschätzt): {value} {unit} · {date}",
+    "onTrack": "Auf Kurs: Prognose {value} {unit} bis {date}",
+    "behind": "Bei aktuellem Tempo {value} {unit} bis {date} – Ziel {target}",
+    "perWeek": "Tempo: {value} {unit} pro Woche",
+    "tooEarly": "Prognose ab zwei Werten mit mindestens 2 Wochen Abstand",
+    "uncertain": "(vorläufig)",
+    "info": "Die Prognose schreibt deinen bisherigen Trend aus Referenztests und – wo möglich – Zwischenwerten aus dem Training bis zum Zieldatum fort. Weil Fortschritt mit der Zeit langsamer wird, zählt das Tempo über den bisher beobachteten Zeitraum hinaus nur halb. Reicht die Prognose weit über deine Daten hinaus, ist sie als vorläufig markiert.",
+    "source": {
+      "gym": "Zwischenwerte: geschätztes 5er-Maximum aus deinem besten Satz je Einheit (Epley-Formel).",
+      "body": "Zwischenwerte: Wochenschnitt deiner Messungen."
+    }
   }
 }
