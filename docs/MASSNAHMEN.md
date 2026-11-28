@@ -14,6 +14,9 @@ Saisonstart, siehe P4), **1.4** (Begründung „Heute mehr“ im Info), **1.5** 
 **S1** (Sprint-Dosis in Kalender, Heute, Wochenplan und Bilanz).
 Umgesetzt (28.11.2026, Schritt 4): **P1** (Ausgleich nach Spielminuten), **C1** / 2.3 (Sonntags-Briefing
 mit Bestätigung und Push).
+Umgesetzt (28.11.2026, Schritt 5): **4.1** (Startbildschirm), **3.1** (Progress unter Ziel, Verlauf-Seite
+aufgelöst), **5.1–5.5** (Fußball-Englisch, ACWR nur im Info, Kalender-Kopf, Ziel-Schwerpunkte).
+MD-Kürzel bleiben im Kalender (Fußball-Englisch ist entschieden).
 
 ## Entschieden (Q&A 28.11.2026)
 
@@ -136,7 +139,7 @@ Apple Health (Puls) und FitDays (Gewicht) per Kurzbefehl, Trainer-Modus.
 2. ~~**2.1, 1.1, 4.2** Tagesinhalt, Korridor, kurzer Check-in~~ (erledigt 28.11.2026)
 3. ~~**1.2–1.5 + S1** Steuern in beide Richtungen mit Sprint-Dosis~~ (erledigt 28.11.2026, Deload in der Season offen)
 4. ~~**P1, C1** Ausgleich nach Spielminuten, Sonntags-Briefing (2.3)~~ (erledigt 28.11.2026)
-5. **4.1, 3.1, 5.x** Startbildschirm, Progress, Sprache.
+5. ~~**4.1, 3.1, 5.x** Startbildschirm, Progress, Sprache~~ (erledigt 28.11.2026)
 6. **P2, B2** Spielplan-Import, eigene Muster.
 7. **4.3, 4.4, 2.4, 2.5** Nutzung und Training.
 8. Rest nach Messwerten aus 0.

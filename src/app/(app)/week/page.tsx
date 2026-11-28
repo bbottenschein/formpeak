@@ -47,28 +47,30 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
     <section className="flex flex-col gap-4">
       <h1 className="text-4xl font-bold">{t("week.title")}</h1>
       {off && <OffseasonStatus off={off} date={firstDay > addDays(monday, 6) ? monday : firstDay} t={t} />}
-      {frame && frame.extraSessionsPerWeek > 0 && (
-        <p className={`text-sm ${extraPlanned >= frame.extraSessionsPerWeek ? "text-muted" : "text-foreground"}`}>
-          {t(off ? "offseason.unitCounter" : "goal.planCounter", { planned: extraPlanned, target: frame.extraSessionsPerWeek })}
-        </p>
-      )}
-      {plannable &&
-        (!plan || plan.status !== "ready" ? (
-          <PlanAutoStart key={monday} weekStart={monday} status={autoStartStatus(plan)} />
-        ) : (
-          plan.focus && (
-            <div className="flex items-start gap-2 border-l-2 border-primary pl-3">
-              <p className="flex-1">{plan.focus}</p>
-              <Info title={t("plan.focus")}>
-                <p>{t(plan.source === "ai" ? "plan.byAiInfo" : "plan.byRulesInfo")}</p>
-                {plan.adjusted && <p>{t("plan.adjusted")}</p>}
-              </Info>
-            </div>
-          )
-        ))}
+      {plannable && (!plan || plan.status !== "ready") && <PlanAutoStart key={monday} weekStart={monday} status={autoStartStatus(plan)} />}
+      {/* Kopf in einer Zeile: Wochenfokus und Stand der Zusatzeinheiten (docs/MASSNAHMEN.md 5.4). */}
+      {(plan?.status === "ready" && plan.focus) || (frame && frame.extraSessionsPerWeek > 0) ? (
+        <div className="flex items-start justify-between gap-2 text-sm">
+          <p>
+            {plan?.status === "ready" && plan.focus}
+            {frame && frame.extraSessionsPerWeek > 0 && (
+              <span className="text-muted">
+                {plan?.status === "ready" && plan.focus ? " · " : ""}
+                {t(off ? "offseason.unitCounter" : "goal.planCounter", { planned: extraPlanned, target: frame.extraSessionsPerWeek })}
+              </span>
+            )}
+          </p>
+          {plan?.status === "ready" && (
+            <Info title={t("plan.focus")}>
+              <p>{t(plan.source === "ai" ? "plan.byAiInfo" : "plan.byRulesInfo")}</p>
+              {plan.adjusted && <p>{t("plan.adjusted")}</p>}
+            </Info>
+          )}
+        </div>
+      ) : null}
       <WeekView week={week} today={today} t={t} />
       {plannable && plan?.status === "ready" && (
-        <form action={replanWeek.bind(null, monday)} className="flex items-center gap-2">
+        <form action={replanWeek.bind(null, monday)} className="flex items-center gap-1">
           <ReplanButton />
           <Info title={t("plan.replan")}>
             <p>{t("plan.replanHint")}</p>

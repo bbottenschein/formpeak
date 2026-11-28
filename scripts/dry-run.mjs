@@ -48,16 +48,10 @@ await step("login", async () => {
   await page.click("button[type=submit]");
   await page.waitForURL(`${BASE}/`);
 });
-await step("home", async () => snap("home", "Start nach Login, ohne Check-in heute"));
+await step("start", async () => snap("start", "Start nach Login, ohne Check-in heute"));
 await step("score", async () => {
   await page.goto(`${BASE}/score`);
   await snap("score");
-});
-await step("heute", async () => {
-  await page.goto(`${BASE}/today`);
-  await waitPlan();
-  await page.waitForTimeout(500);
-  await snap("heute");
 });
 await step("checkin", async () => {
   await page.goto(`${BASE}/checkin`);
@@ -74,12 +68,8 @@ await step("checkin", async () => {
   await snap("checkin-schmerz");
   await page.click('button:has-text("Nein, alles gut")');
   await page.waitForURL(`${BASE}/`);
-  await snap("home-nach-checkin");
-});
-await step("heute-nach-checkin", async () => {
-  await page.goto(`${BASE}/today`);
   await waitPlan();
-  await snap("heute-nach-checkin");
+  await snap("start-nach-checkin");
 });
 await step("kalender", async () => {
   await page.goto(`${BASE}/week`);
@@ -128,10 +118,6 @@ await step("rueckblick", async () => {
   await page.goto(`${BASE}/review?kind=week`);
   await page.waitForFunction(() => !document.body.innerText.includes("wird geschrieben"), null, { timeout: 60000 });
   await snap("rueckblick");
-});
-await step("verlauf", async () => {
-  await page.goto(`${BASE}/history`);
-  await snap("verlauf");
 });
 await step("profil", async () => {
   await page.goto(`${BASE}/settings`);

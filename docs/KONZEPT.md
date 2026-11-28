@@ -43,9 +43,8 @@ Kundenorientiert und nicht überfrachtet. **Jeder Bereich beantwortet genau eine
 
 | Bereich | Frage |
 | --- | --- |
-| Home | Wie geht es mir gerade? |
-| Heute | Was mache ich heute? |
-| Ziel | Komme ich voran? |
+| Heute (Start) | Was mache ich heute – und darf ich? |
+| Ziel | Komme ich voran? (Progress, Bilanz) |
 | Kalender | Wann ist was? |
 | + Erfassen | Schnell eintragen |
 

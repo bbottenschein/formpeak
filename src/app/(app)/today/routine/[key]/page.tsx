@@ -43,7 +43,7 @@ export default async function RoutinePage({ params }: PageProps<"/today/routine/
       }))}
       finish={{ kind: "routine", key: routine.key }}
       library={library.map(({ id, name, muscleGroup, equipment }) => ({ id, name, muscleGroup, equipment }))}
-      closeHref="/today"
+      closeHref="/"
     />
   );
 }

@@ -77,7 +77,7 @@ export async function finishTraining(sessionId: string, payload: FinishPayload):
   if (!(await applyFeedback(user.id, session, parsed.data.feedback, today))) return { error: true };
   await track(supabase, user.id, "training_finish", session.type);
   refresh();
-  redirect("/today");
+  redirect("/");
 }
 
 /** Routine ohne Plan (kein Ziel): als absolvierte Einheit von heute eintragen. */
@@ -115,5 +115,5 @@ export async function finishRoutine(key: string, payload: FinishPayload): Promis
   if (!(await applyFeedback(user.id, session, parsed.data.feedback, today))) return { error: true };
   await track(supabase, user.id, "training_finish", session.type);
   refresh();
-  redirect("/today");
+  redirect("/");
 }

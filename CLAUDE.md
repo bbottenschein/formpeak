@@ -32,9 +32,10 @@ Regeln im Code entscheiden, **ob** belastet werden darf. Die KI entscheidet nur,
 wird. Die Ampel wird nie von der KI überstimmt. Die App stellt keine Diagnosen und plant keine
 Ernährung.
 
-**Jeder Bereich beantwortet genau eine Frage** (Home: Wie geht es mir? · Heute: Was mache ich heute?
-· Ziel: Komme ich voran? · Kalender: Wann ist was? · +: Schnell eintragen). Nichts überfrachten;
-Neues gehört in den Bereich, dessen Frage es beantwortet.
+**Jeder Bereich beantwortet genau eine Frage** (Heute: Was mache ich heute – und darf ich? · Ziel:
+Komme ich voran? · Kalender: Wann ist was? · +: Schnell eintragen). Nichts überfrachten; Neues gehört
+in den Bereich, dessen Frage es beantwortet. Fachbegriffe bewusst auf Fußball-Englisch (Load,
+Recovery, Matchday, Season, Progress, Feedback), alles andere auf Deutsch.
 
 **Transparenz:** Der Score ist erklärbar (Aufschlüsselung pro Baustein mit Beitrag und Quelle).
 Quellen nur verlinken, wenn sie geprüft sind; Grenzen (ACWR umstritten, Gewichte sind Startwerte)
@@ -69,7 +70,7 @@ offen benennen.
   Spieltagslogik). **Reines TypeScript ohne Next.js- oder Supabase-Abhängigkeiten**, damit es
   später auch in Expo läuft. Alle Schwellen in einer Konfiguration.
 - `src/app/` – nur Routing, dünne Seiten.
-  - `(app)/` – alles hinter dem Login, mit Tab-Leiste (Home · Heute · + · Ziel · Kalender),
+  - `(app)/` – alles hinter dem Login, mit Tab-Leiste (Heute · + · Ziel · Kalender),
     Profil oben rechts.
   - `login/`, `invite/` – öffentlich.
 - `src/features/<modul>/` – ein Ordner pro Feature (`overview`, `today`, `plan`, `training`, `offseason`, `review`, `value`, `coach`, `goals`, `week`, `log`, `checkin`,

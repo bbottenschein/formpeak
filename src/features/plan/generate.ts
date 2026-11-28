@@ -358,7 +358,9 @@ export async function planWeek(input: PlanWeekInput): Promise<boolean> {
       });
       const focus = offWeek
         ? t(`offseason.rulesFocus.${offWeek.deload ? "deload" : offWeek.block}`)
-        : t(`plan.rulesFocus.${goal.goal!.type}`);
+        : goal.goal!.focuses.length > 1
+          ? t("plan.rulesFocusMulti", { list: goal.goal!.focuses.map((f) => t(`goal.types.${f}`)).join(" + ") })
+          : t(`plan.rulesFocus.${goal.goal!.type}`);
       result = { source: "rules", focus, sessions: rulesToSessions(items, t, library) };
     }
 

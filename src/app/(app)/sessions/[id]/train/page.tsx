@@ -40,7 +40,7 @@ export default async function TrainPage({ params }: PageProps<"/sessions/[id]/tr
       }))}
       finish={{ kind: "session", id }}
       library={library.map(({ id, name, muscleGroup, equipment }) => ({ id, name, muscleGroup, equipment }))}
-      closeHref="/today"
+      closeHref="/"
     />
   );
 }

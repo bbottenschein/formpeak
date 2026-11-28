@@ -28,6 +28,8 @@ export function GoalEditor({
   const [pending, start] = useTransition();
   const [selected, setSelected] = useState(focuses);
   const [editing, setEditing] = useState(false);
+  // Nur die gewählten Schwerpunkte zeigen; alle sieben erst beim Ändern (docs/MASSNAHMEN.md 5.5).
+  const [choosing, setChoosing] = useState(false);
   const [text, setText] = useState(description);
 
   const run = (fn: () => Promise<{ ok: boolean }>) =>
@@ -38,28 +40,46 @@ export function GoalEditor({
 
   return (
     <div className={`flex flex-col gap-4 ${pending ? "opacity-70" : ""}`}>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("goalView.focuses")}>
-        {GOAL_TYPES.map((type) => {
-          const active = selected.includes(type);
-          const disabled = (!active && selected.length >= 3) || (active && selected.length === 1);
-          return (
-            <button
-              key={type}
-              type="button"
-              aria-pressed={active}
-              disabled={disabled || pending}
-              onClick={() => {
-                const next = active ? selected.filter((f) => f !== type) : [...selected, type];
-                setSelected(next);
-                run(() => updateGoalFocuses(next));
-              }}
-              className={`${chip(active)} ${disabled && !active ? "opacity-40" : ""}`}
-            >
+      {choosing ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("goalView.focuses")}>
+            {GOAL_TYPES.map((type) => {
+              const active = selected.includes(type);
+              const disabled = (!active && selected.length >= 3) || (active && selected.length === 1);
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={disabled || pending}
+                  onClick={() => {
+                    const next = active ? selected.filter((f) => f !== type) : [...selected, type];
+                    setSelected(next);
+                    run(() => updateGoalFocuses(next));
+                  }}
+                  className={`${chip(active)} ${disabled && !active ? "opacity-40" : ""}`}
+                >
+                  {t(`goal.types.${type}`)}
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" onClick={() => setChoosing(false)} className="self-start text-sm text-muted underline underline-offset-4">
+            {t("goalView.focusDone")}
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {selected.map((type) => (
+            <span key={type} className="font-display text-2xl font-semibold leading-tight">
               {t(`goal.types.${type}`)}
-            </button>
-          );
-        })}
-      </div>
+            </span>
+          ))}
+          <button type="button" onClick={() => setChoosing(true)} className="text-sm text-muted underline underline-offset-4">
+            {t("goalView.focusEdit")}
+          </button>
+        </div>
+      )}
 
       <label className="flex items-center justify-between gap-3">
         <span className="text-sm text-muted">{t("goalView.until")}</span>

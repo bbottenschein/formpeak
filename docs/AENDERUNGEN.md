@@ -159,3 +159,19 @@ Umsetzung von `docs/MASSNAHMEN.md` P1 und C1.
   Sprint-Dosis mit Plan, „Passt so“ oder „Ändern“. Bestätigung in `week_plans.confirmed_at`.
   Push „Deine Woche steht“ sonntags ab 18 Uhr, in den Einstellungen abschaltbar
   (Migration `20261210000000_week_briefing.sql`).
+
+## Startbildschirm, Progress, Sprache (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` 4.1, 3.1 und 5.x.
+
+- **Ein Startbildschirm** statt Home und Heute: oben Status (kleiner Performance-Ring, Freigabe,
+  Stimmung) bzw. Check-in-Knopf, dann Briefing (So/Mo), der Tag mit Plan, Tipp, Load-Korridor,
+  Woche, Schmerzstellen und Rückblick. `/today` leitet auf `/` um. Tab-Leiste mit vier Bereichen:
+  Heute · + · Ziel · Kalender.
+- **Progress unter Ziel:** Tests, Umsetzungsquote, Performance- und Load-Verlauf, Gym-Progress,
+  Bilanz; Wohlbefinden und Schmerzverlauf hinter „Details“. `/history` leitet auf `/goals` um.
+- **Fußball-Englisch** für Fachbegriffe: Load, Recovery, Matchday, Season, Progress. ACWR-Zahlen nur
+  noch im Info.
+- **Kalender:** Wochenfokus und Zusatzeinheiten in einer Zeile, „Woche neu planen“ als Link; der
+  Regel-Plan nennt bei mehreren Schwerpunkten alle.
+- **Ziel:** nur die gewählten Schwerpunkte groß, alle sieben erst über „Ändern“.

@@ -16,14 +16,17 @@ export function ReadinessRing({
   light,
   label,
   emptyLabel,
+  size = 152,
 }: {
   value: number | null;
   light: TrafficLight;
   label: string;
   emptyLabel: string;
+  /** Durchmesser in px; klein (z. B. 84) ohne Beschriftung unter der Zahl. */
+  size?: number;
 }) {
-  const size = 152;
-  const stroke = 12;
+  const small = size < 120;
+  const stroke = small ? 8 : 12;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const filled = value == null ? 0 : (Math.max(0, Math.min(100, value)) / 100) * c;
@@ -48,8 +51,8 @@ export function ReadinessRing({
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         {value != null ? (
           <>
-            <span className="font-display text-5xl font-bold leading-none tabular-nums">{value}</span>
-            <span className="eyebrow mt-1 text-xs">{label}</span>
+            <span className={`font-display font-bold leading-none tabular-nums ${small ? "text-3xl" : "text-5xl"}`}>{value}</span>
+            {!small && <span className="eyebrow mt-1 text-xs">{label}</span>}
           </>
         ) : (
           <span className="max-w-[6.5rem] text-sm text-muted">{emptyLabel}</span>

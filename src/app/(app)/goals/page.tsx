@@ -5,6 +5,9 @@ import { FrameCard } from "@/features/goals/frame-card";
 import { GoalEditor } from "@/features/goals/goal-editor";
 import { GoalForm } from "@/features/goals/goal-form";
 import { GoalArchive, GoalPeriod, ProgressCard } from "@/features/goals/goal-sections";
+import { ProgressTrends } from "@/features/goals/progress-trends";
+import { getConsistency } from "@/features/review/queries";
+import { computeTodayWithTrend } from "@/features/today/metrics";
 import { archiveIfEnded, getArchive } from "@/features/goals/lifecycle";
 import { getGoal, getGoalWithTests } from "@/features/goals/queries";
 import { emptyGoal } from "@/features/goals/schema";
@@ -27,12 +30,14 @@ export default async function GoalsPage() {
   const today = userToday(user.timezone);
   const supabase = await createClient();
   await archiveIfEnded(supabase, user.id, today);
-  const [{ goal, frame }, { tests }, off, archive, { data: meta }] = await Promise.all([
+  const [{ goal, frame }, { tests }, off, archive, { data: meta }, { trend }, consistency] = await Promise.all([
     getGoal(user.id),
     getGoalWithTests(user.id),
     getOffseason(supabase, user.id, today),
     getArchive(supabase, user.id),
     supabase.from("goals").select("starts_on, created_at").eq("user_id", user.id).eq("active", true).maybeSingle(),
+    computeTodayWithTrend(user.id, today, 28),
+    getConsistency(supabase, user.id, today),
   ]);
 
   if (!goal) {
@@ -40,6 +45,10 @@ export default async function GoalsPage() {
       <section className="flex flex-col gap-6">
         <p className="eyebrow">{archive.length ? t("goalView.newGoal") : t("goal.title")}</p>
         <GoalForm initial={emptyGoal(frame)} />
+        <div className="flex flex-col gap-3">
+          <h2 className="eyebrow">{t("goalView.sectionProgress")}</h2>
+          <ProgressTrends userId={user.id} today={today} trend={trend} t={t} />
+        </div>
         <GoalArchive goals={archive} t={t} />
       </section>
     );
@@ -88,6 +97,15 @@ export default async function GoalsPage() {
         {goal.testKeys.map((k) => (
           <ProgressCard key={k} testKey={k} goal={goal} tests={tests} today={today} t={t} />
         ))}
+        {consistency.rate != null && (
+          <div className="flex items-center justify-between gap-2 border-y border-line py-2.5 text-sm">
+            <span>{t("goalView.completion", { value: consistency.rate })}</span>
+            <Info title={t("home.consistencyTitle")}>
+              <p>{t("home.consistencyInfo")}</p>
+            </Info>
+          </div>
+        )}
+        <ProgressTrends userId={user.id} today={today} trend={trend} t={t} />
         <Link href={`/review?kind=month&from=${today.slice(0, 8)}01`} className="card flex items-center justify-between gap-3">
           <span className="font-display text-lg font-semibold uppercase tracking-wide">{t("balance.cta")}</span>
           <span aria-hidden className="text-muted">→</span>

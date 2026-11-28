@@ -101,7 +101,7 @@ export default async function ScorePage() {
                             {metrics.acwr == null
                               ? t("score.correctionCalibrating")
                               : perf.correction > 0
-                                ? t("score.correctionApplied", { acwr: num(metrics.acwr), value: perf.correction })
+                                ? t("score.correctionApplied", { value: perf.correction })
                                 : t("score.correctionNone")}
                           </p>
                         ) : (
