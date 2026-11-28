@@ -47,3 +47,30 @@ export function inferMeasure(prescription: string, libraryEquipment: string | nu
   if (p.reps != null) return "reps";
   return "check";
 }
+
+/**
+ * Run-Modus (docs/MASSNAHMEN.md 2.4): Sprints („6 × 10 m“) und Intervalle („4 × 4 min“) Lauf für
+ * Lauf mit Pause. Sprintpause: 1 min je 10 m (mindestens 1, höchstens 3 min) – volle Erholung.
+ * Intervallpause: ab 2 min Belastung 3 min, sonst so lang wie die Belastung.
+ */
+export interface RunPlan {
+  kind: "sprint" | "interval";
+  reps: number;
+  /** Belastung je Wiederholung (nur Intervalle). */
+  workSeconds: number | null;
+  restSeconds: number;
+}
+
+export function runPlan(text: string): RunPlan | null {
+  const sprint = text.match(/^\s*(\d+)\s*[×x]\s*(\d+)\s*m\b/i);
+  if (sprint) {
+    const meters = Number(sprint[2]);
+    return { kind: "sprint", reps: Number(sprint[1]), workSeconds: null, restSeconds: Math.min(180, Math.max(60, Math.ceil(meters / 10) * 60)) };
+  }
+  const interval = text.match(/^\s*(\d+)\s*[×x]\s*(\d+(?:[.,]\d+)?)\s*(min|s|sek)\b/i);
+  if (interval) {
+    const work = Math.round(Number(interval[2].replace(",", ".")) * (interval[3].toLowerCase() === "min" ? 60 : 1));
+    return { kind: "interval", reps: Number(interval[1]), workSeconds: work, restSeconds: work >= 120 ? 180 : work };
+  }
+  return null;
+}

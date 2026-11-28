@@ -462,11 +462,13 @@
     "testTitle": "Es klappt",
     "testBody": "Erinnerungen sind auf diesem Gerät eingeschaltet.",
     "feedbackTitle": "Wie war's?",
-    "feedbackBody": "{type}: kurz die Intensität (RPE) eintragen – dauert 5 Sekunden.",
+    "feedbackBody": "{type}: wie war's? Ein Tipp, fertig.",
     "morningPlan": "Heute: {plan}. Kurz einchecken – dann passt die App den Plan an dich an.",
     "morningRest": "Heute ist frei. Kurz einchecken – 30 Sekunden.",
     "briefingTitle": "Deine Woche steht",
-    "briefingBody": "Kurz drüberschauen und bestätigen – dauert 10 Sekunden."
+    "briefingBody": "Kurz drüberschauen und bestätigen – dauert 10 Sekunden.",
+    "morningFeedback": "Und: Feedback zu gestern fehlt noch.",
+    "feedbackBodyMany": "{count} Termine warten auf dein Feedback – je ein Tipp."
   },
   "settings": {
     "title": "Einstellungen",
@@ -1381,7 +1383,16 @@
     "swapOwn": "eigene Übung",
     "up": "Nach oben",
     "down": "Nach unten",
-    "resumeTraining": "Weiter trainieren"
+    "resumeTraining": "Weiter trainieren",
+    "run": {
+      "sprint": "Lauf {n} von {total}",
+      "interval": "Intervall {n} von {total}",
+      "rest": "Pause {time}",
+      "sprintDone": "Lauf geschafft",
+      "start": "Intervall starten",
+      "stopEarly": "Früher beenden",
+      "allDone": "Alle Läufe geschafft"
+    }
   },
   "basis": {
     "title": "Wissenschaftliche Grundlage",
@@ -1609,5 +1620,21 @@
     "corridor": "Mit Load im Korridor bewertest du dein Spiel im Schnitt mit {good}, sonst mit {other}.",
     "count": "{count} bewertete Spiele",
     "info": "Zusammenhänge aus deinen eigenen Daten: deine Spielnote (1–5) neben deinen Werten am Matchday. Das sind Hinweise, keine Beweise – wenige Spiele, viele andere Einflüsse (Gegner, Position, Wetter). Gezeigt wird ein Muster erst ab 3 Spielen je Gruppe und mindestens 0,3 Punkten Unterschied."
+  },
+  "done": {
+    "eyebrow": "Geschafft",
+    "rpe": "Anstrengung {value}",
+    "points": "{value} Load-Punkte",
+    "bests": "Neue Bestwerte",
+    "goal": "Zahlt auf dein Ziel ein: {goals}",
+    "sprint": "Sprint-Dosis diese Woche: {count} von {target}",
+    "sprintReached": "erreicht",
+    "loadAfter": "Load nach dem Training",
+    "finish": "Fertig"
+  },
+  "feedbackPage": {
+    "title": "Kurzes Feedback",
+    "alreadyDone": "Schon eingetragen – danke!",
+    "toStart": "Zur Startseite"
   }
 }

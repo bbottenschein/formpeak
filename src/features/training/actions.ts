@@ -13,6 +13,7 @@ import { ROUTINE_KEYS, ROUTINES, type RoutineKey } from "@/features/today/routin
 import { track } from "@/features/value/track";
 import { recomputeDailyMetrics } from "@/features/today/metrics";
 import { userToday } from "@/lib/date";
+import { getT } from "@/lib/i18n/server";
 import { MEASURES } from "./prescription";
 import { createClient } from "@/lib/supabase/server";
 
@@ -77,7 +78,7 @@ export async function finishTraining(sessionId: string, payload: FinishPayload):
   if (!(await applyFeedback(user.id, session, parsed.data.feedback, today))) return { error: true };
   await track(supabase, user.id, "training_finish", session.type);
   refresh();
-  redirect("/");
+  redirect(`/sessions/${sessionId}/done`);
 }
 
 /** Routine ohne Plan (kein Ziel): als absolvierte Einheit von heute eintragen. */
@@ -101,6 +102,7 @@ export async function finishRoutine(key: string, payload: FinishPayload): Promis
       target_rpe: routine.rpe,
       gym_focus: routine.sessionType === "gym" ? "full" : null,
       planned_by: "rules",
+      title: getT(user.locale)(`routines.titles.${key as RoutineKey}`),
       rationale: key,
       // Inhalte der Routine (z. B. „sprint“ für die Sprint-Dosis).
       focus: routine.focus,
@@ -115,5 +117,5 @@ export async function finishRoutine(key: string, payload: FinishPayload): Promis
   if (!(await applyFeedback(user.id, session, parsed.data.feedback, today))) return { error: true };
   await track(supabase, user.id, "training_finish", session.type);
   refresh();
-  redirect("/");
+  redirect(`/sessions/${session.id}/done`);
 }

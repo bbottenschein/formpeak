@@ -54,8 +54,26 @@ export interface FeedbackCandidate {
   status: "planned" | "done" | "cancelled";
 }
 
-/** So lange nach dem Ende einer Einheit kommt die Feedback-Erinnerung. */
-export const FEEDBACK_DELAY_MIN = 120;
+/** So lange nach dem Ende eines Termins kommt die Feedback-Erinnerung (Push-Konzept 4.4: zeitnah). */
+export const FEEDBACK_DELAY_MIN = 45;
+
+/**
+ * Push-Konzept (docs/MASSNAHMEN.md 4.4): höchstens 2 Meldungen pro Tag, keine Meldungen zwischen
+ * 22 und 7 Uhr (außer der Morgen-Erinnerung zur eingestellten Zeit).
+ */
+export const DAILY_PUSH_CAP = 2;
+
+export function inQuietHours(localTime: string): boolean {
+  const hhmm = localTime.slice(0, 5);
+  return hhmm >= "22:00" || hhmm < "07:00";
+}
+
+export type PushKind = "morning" | "briefing" | "feedback";
+
+export function pushAllowed(kind: PushKind, sentToday: number, localTime: string): boolean {
+  if (sentToday >= DAILY_PUSH_CAP) return false;
+  return kind === "morning" || !inQuietHours(localTime);
+}
 /** Einheiten ohne Uhrzeit gelten als um diese Zeit beendet. */
 export const FEEDBACK_DEFAULT_END = "20:00";
 

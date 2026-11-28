@@ -12,7 +12,8 @@ import { trackEvent } from "@/features/value/actions";
 import { finishRoutine, finishTraining } from "./actions";
 import { ExerciseSwap, type LibraryItem } from "./exercise-swap";
 import { NumField } from "./num-field";
-import { parsePrescription, type Measure } from "./prescription";
+import { parsePrescription, runPlan, type Measure } from "./prescription";
+import { RunMode } from "./run-mode";
 import { RestTimer } from "./rest-timer";
 import { Timer } from "./timer";
 
@@ -279,6 +280,9 @@ export function TrainingFlow({
     const p = parsePrescription(e.prescription);
     const last = e.last?.filter((s) => s.setType === "working") ?? [];
     const strength = e.measure === "weight_reps" || e.measure === "reps";
+    // Sprints und Intervalle im Run-Modus statt Satzliste (docs/MASSNAHMEN.md 2.4).
+    const run = e.measure === "check" || e.measure === "time" ? runPlan(e.prescription) : null;
+    const runSets = run ? Array.from({ length: run.reps }, (_, j) => sets[j]?.done ?? false) : [];
     return (
       <section className="flex flex-col gap-6">
         {progress}
@@ -294,9 +298,28 @@ export function TrainingFlow({
         </div>
         {e.how && <p className="text-base leading-relaxed">{e.how}</p>}
 
-        {e.measure === "check" && p.seconds != null && <Timer key={`${step}-t`} seconds={p.seconds} />}
+        {!run && e.measure === "check" && p.seconds != null && <Timer key={`${step}-t`} seconds={p.seconds} />}
 
-        <div className="flex flex-col gap-2">
+        {run && (
+          <RunMode
+            key={`run-${step}`}
+            plan={run}
+            done={runSets}
+            restUntil={restUntil}
+            onDone={(j) =>
+              setItems((prev) =>
+                prev.map((it, k) =>
+                  k === i
+                    ? { ...it, sets: Array.from({ length: run.reps }, (_, l) => ({ ...(it.sets[l] ?? { weightKg: null, reps: null, seconds: null }), done: l === j ? true : (it.sets[l]?.done ?? false) })) }
+                    : it,
+                ),
+              )
+            }
+            onRest={(seconds) => setRestUntil(Date.now() + seconds * 1000)}
+          />
+        )}
+
+        <div className={`flex flex-col gap-2 ${run ? "hidden" : ""}`}>
           <div className="flex items-baseline justify-between">
             <p className="eyebrow">{t("training.sets")}</p>
             {last.length > 0 && e.measure === "weight_reps" && (

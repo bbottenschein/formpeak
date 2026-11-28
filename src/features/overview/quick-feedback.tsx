@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { quickFeedback } from "@/features/sessions/actions";
 import { useT } from "@/lib/i18n/client";
@@ -12,8 +13,22 @@ const MINUTES = [0, 15, 30, 45, 60, 75, 90] as const;
  * RPE einer Einheit mit einem Tipp nachtragen (aus der Übersicht). Bei Spielen zuerst die
  * Spielminuten – daraus entscheidet die App über Ausgleich oder Recovery am Tag danach.
  */
-export function QuickFeedback({ sessionId, title, meta, isMatch = false }: { sessionId: string; title: string; meta: string; isMatch?: boolean }) {
+export function QuickFeedback({
+  sessionId,
+  title,
+  meta,
+  isMatch = false,
+  doneHref,
+}: {
+  sessionId: string;
+  title: string;
+  meta: string;
+  isMatch?: boolean;
+  /** Nach dem Speichern dorthin (Feedback aus der Push-Meldung). */
+  doneHref?: string;
+}) {
   const t = useT();
+  const router = useRouter();
   const [minutes, setMinutes] = useState<number | null>(null);
   // Eigene Spielnote (B2 „Deine Muster“); 0 Minuten = nicht gespielt → keine Note.
   const [rating, setRating] = useState<number | null>(null);
@@ -28,6 +43,7 @@ export function QuickFeedback({ sessionId, title, meta, isMatch = false }: { ses
     startTransition(async () => {
       const res = await quickFeedback(sessionId, rpe, isMatch ? minutes : null, isMatch ? rating : null);
       setSaved(res.ok);
+      if (res.ok && doneHref) setTimeout(() => router.push(doneHref), 900);
     });
   }
 

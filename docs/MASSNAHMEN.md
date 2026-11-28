@@ -19,6 +19,8 @@ aufgelöst), **5.1–5.5** (Fußball-Englisch, ACWR nur im Info, Kalender-Kopf, 
 MD-Kürzel bleiben im Kalender (Fußball-Englisch ist entschieden).
 Umgesetzt (28.11.2026, Schritt 6): **4.5** („+“ als Schnell-Blatt, Coach als Tab statt schwebend – Teil von
 2.6), **P2** (Spielplan-Import per iCal-Link oder .ics, täglicher Abgleich), **B2** (Spielnote, „Deine Muster“).
+Umgesetzt (28.11.2026, Schritt 7): **4.3** (Feedback aus der Push mit einem Tipp), **4.4** (Push-Konzept),
+**2.4** (Run-Modus), **2.5** (Abschluss nach dem Training).
 
 ## Entschieden (Q&A 28.11.2026)
 
@@ -143,5 +145,5 @@ Apple Health (Puls) und FitDays (Gewicht) per Kurzbefehl, Trainer-Modus.
 4. ~~**P1, C1** Ausgleich nach Spielminuten, Sonntags-Briefing (2.3)~~ (erledigt 28.11.2026)
 5. ~~**4.1, 3.1, 5.x** Startbildschirm, Progress, Sprache~~ (erledigt 28.11.2026)
 6. ~~**P2, B2, 4.5** Spielplan-Import, eigene Muster, Schnell-Blatt~~ (erledigt 28.11.2026)
-7. **4.3, 4.4, 2.4, 2.5** Nutzung und Training.
+7. ~~**4.3, 4.4, 2.4, 2.5** Nutzung und Training~~ (erledigt 28.11.2026)
 8. Rest nach Messwerten aus 0.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueFeedback, dueReminders, inWindow, todayLine, type ReminderProfile, type ReminderState } from "./reminders";
+import { dueFeedback, dueReminders, inQuietHours, inWindow, pushAllowed, todayLine, type ReminderProfile, type ReminderState } from "./reminders";
 
 const profile: ReminderProfile = {
   morningReminder: "07:30:00",
@@ -49,9 +49,9 @@ describe("dueReminders", () => {
 describe("dueFeedback", () => {
   const training = { id: "t", date: "2026-11-26", startTime: "19:00:00", durationMin: 90, status: "planned" as const };
 
-  it("2 Stunden nach dem Ende fällig, vorher nicht", () => {
-    expect(dueFeedback([training], "2026-11-26", "22:29", new Set())).toEqual([]);
-    expect(dueFeedback([training], "2026-11-26", "22:30", new Set())).toEqual([training]);
+  it("45 Minuten nach dem Ende fällig, vorher nicht", () => {
+    expect(dueFeedback([training], "2026-11-26", "21:14", new Set())).toEqual([]);
+    expect(dueFeedback([training], "2026-11-26", "21:15", new Set())).toEqual([training]);
   });
 
   it("nicht bei Feedback, Absage, anderem Tag oder schon erinnert", () => {
@@ -87,5 +87,23 @@ describe("todayLine", () => {
   });
   it("leer bei Ruhetag", () => {
     expect(todayLine([], label)).toEqual([]);
+  });
+});
+
+describe("Push-Konzept", () => {
+  it("Ruhezeit 22–7 Uhr (Grenzen)", () => {
+    expect(inQuietHours("21:59")).toBe(false);
+    expect(inQuietHours("22:00")).toBe(true);
+    expect(inQuietHours("06:59")).toBe(true);
+    expect(inQuietHours("07:00")).toBe(false);
+  });
+  it("höchstens 2 pro Tag; Morgen-Erinnerung auch früh, sonst nicht in der Ruhezeit", () => {
+    expect(pushAllowed("feedback", 0, "21:15")).toBe(true);
+    expect(pushAllowed("feedback", 1, "21:15")).toBe(true);
+    expect(pushAllowed("feedback", 2, "21:15")).toBe(false);
+    expect(pushAllowed("feedback", 0, "22:30")).toBe(false);
+    expect(pushAllowed("morning", 0, "06:45")).toBe(true);
+    expect(pushAllowed("briefing", 0, "22:10")).toBe(false);
+    expect(pushAllowed("morning", 2, "07:30")).toBe(false);
   });
 });

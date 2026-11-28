@@ -194,3 +194,19 @@ Umsetzung von `docs/MASSNAHMEN.md` 4.5, P2 und B2.
   Unterschied; als Zusammenhang, nicht als Ursache formuliert.
 - Migration `20261211000000_fixture_import.sql` (`sessions.external_uid`, `sessions.match_rating`,
   `profiles.fixture_ical_url`, `profiles.fixture_synced_at`).
+
+## Feedback aus der Push, Push-Konzept, Run-Modus, Abschluss (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` 4.3, 4.4, 2.4 und 2.5.
+
+- **Feedback aus der Push:** Die Feedback-Meldung öffnet `/feedback/[id]` – nur diese Karte (bei
+  Spielen Minuten, Note, Anstrengung), danach automatisch zurück zum Start.
+- **Push-Konzept:** höchstens 2 Meldungen pro Tag, keine Meldungen zwischen 22 und 7 Uhr (außer der
+  Morgen-Erinnerung zur eingestellten Zeit). Feedback nur noch für Fußballtermine, 45 Minuten nach
+  dem Ende statt 2 Stunden, mehrere Termine in einer Meldung. Was nachts liegen bleibt, erwähnt die
+  Morgen-Meldung („Feedback zu gestern fehlt noch“).
+- **Run-Modus:** Sprints („6 × 10 m“) und Intervalle („4 × 4 min“) Lauf für Lauf: „Lauf 2 von 4“,
+  Pause 1 min je 10 m (1–3 min) bzw. 3 min nach Intervallen ab 2 min; während der Pause ist der
+  nächste Lauf gesperrt (überspringbar). Intervalle laufen als Countdown.
+- **Abschluss nach dem Training** (`/sessions/[id]/done`): Dauer, Anstrengung, Load-Punkte, neue
+  Bestwerte, auf welches Ziel die Einheit einzahlt, Sprint-Dosis der Woche und Load danach.

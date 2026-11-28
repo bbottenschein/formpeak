@@ -1,3 +1,7 @@
+import { wallTimeToUtc } from "@/lib/date";
+
+export { wallTimeToUtc };
+
 /**
  * Spielplan-Import (docs/MASSNAHMEN.md P2): liest iCal-Kalender (z. B. Vereins- oder
  * fussball.de-Kalender) und macht daraus Fußballtermine. Reine Logik, getestet in ical.test.ts.
@@ -21,32 +25,6 @@ function unfold(text: string): string[] {
 
 function unescape(v: string): string {
   return v.replace(/\\n/gi, " ").replace(/\\([,;\\])/g, "$1").trim();
-}
-
-/** Versatz einer Zeitzone zu UTC in Minuten zu einem Zeitpunkt. */
-function tzOffsetMin(at: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(at));
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
-  return Math.round((asUtc - at) / 60000);
-}
-
-/** Wandzeit in einer Zeitzone → UTC-Zeitpunkt. */
-export function wallTimeToUtc(y: number, mo: number, d: number, h: number, mi: number, timeZone: string): Date {
-  const guess = Date.UTC(y, mo - 1, d, h, mi);
-  let utc = guess - tzOffsetMin(guess, timeZone) * 60000;
-  // Zweiter Schritt für Tage mit Zeitumstellung.
-  utc = guess - tzOffsetMin(utc, timeZone) * 60000;
-  return new Date(utc);
 }
 
 function parseDate(value: string, params: string, fallbackTz: string): { at: Date | null; allDay: string | null } {
