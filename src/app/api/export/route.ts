@@ -7,6 +7,7 @@ const TABLES = [
   "consents",
   "season_phases",
   "absences",
+  "health_samples",
   "fixture_series",
   "sessions",
   "checkins",

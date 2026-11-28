@@ -1855,5 +1855,30 @@
     },
     "sprintCaveat": "Die Studie misst mit Lichtschranke, Start 0,5 m vor dem ersten Tor. Deine Video-Messung startet bei der ersten Bewegung und ist deshalb meist etwas langsamer.",
     "cmjCaveat": "Gemessen mit Flugzeit (wie dein Video) bzw. Kraftmessplatte (Semiprofis), immer mit Händen an der Hüfte."
+  },
+  "health": {
+    "title": "Apple Health & Waage",
+    "intro": "Ruhepuls, Schlaf und Gewicht (z. B. von der FitDays-Waage) automatisch übernehmen – per iPhone-Kurzbefehl, einmal einrichten.",
+    "info": "Eine Web-App kann Apple Health nicht direkt lesen. Deshalb schickt ein Kurzbefehl auf deinem iPhone die Werte jeden Morgen an FormPeak. FitDays schreibt das Gewicht in Apple Health, von dort holt es der Kurzbefehl. Ohne Kurzbefehl trägst du alles wie bisher selbst ein.",
+    "privacy": "Übertragen werden nur Ruhepuls, Schlafdauer, Gewicht und HRV – mit deinem persönlichen Zugangsschlüssel. Gespeichert wird nur dessen Prüfsumme; „Trennen“ macht ihn sofort ungültig.",
+    "connect": "Verbindung erstellen",
+    "reconnect": "Neuen Schlüssel erstellen",
+    "disconnect": "Trennen",
+    "tokenOnce": "Dein Schlüssel wird nur jetzt angezeigt. Kopier ihn in den Kurzbefehl:",
+    "url": "URL",
+    "header": "Header „Authorization“",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "steps": {
+      "fitdays": "FitDays: in der App unter Einstellungen „Apple Health“ einschalten, damit das Gewicht in Health landet.",
+      "automation": "Kurzbefehle-App → Automation → Neue Automation → Tageszeit (z. B. 7:00, täglich) → Sofort ausführen.",
+      "samples": "Aktion „Health-Stichproben suchen“: Ruhepuls (neueste, Limit 1). Genauso Gewicht und – wenn du willst – Schlaf und HRV.",
+      "request": "Aktion „Inhalte von URL abrufen“: URL von oben, Methode POST, Header „Authorization“ von oben, Anfragetext JSON mit restingHr, weightKg, sleepHours, hrvMs.",
+      "test": "Automation einmal von Hand starten – hier erscheint dann „zuletzt Daten“."
+    },
+    "jsonHint": "Felder sind optional; Zahlen mit Komma und Einheiten (z. B. „52 bpm“) sind in Ordnung, Schlaf darf in Stunden, Minuten oder Sekunden kommen.",
+    "waiting": "Verbunden – noch keine Daten angekommen.",
+    "lastUsed": "Verbunden – zuletzt Daten am {date}.",
+    "fromHealth": "Ruhepuls aus Apple Health: {value}"
   }
 }

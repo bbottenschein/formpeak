@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { logout } from "@/features/auth/actions";
 import { getCurrentUser } from "@/features/auth/session";
 import { PushToggle } from "@/features/notifications/push-toggle";
 import { DeleteAccountForm } from "@/features/privacy/delete-account-form";
 import { SettingsForm } from "@/features/settings/settings-form";
+import { HealthConnect } from "@/features/health/health-connect";
 import { Info } from "@/features/ui/info";
 import { vapidConfig } from "@/lib/env.server";
 import { getT } from "@/lib/i18n/server";
@@ -43,6 +45,18 @@ export default async function SettingsPage() {
     .eq("id", user.id)
     .single();
 
+  const { data: token } = await supabase
+    .from("api_tokens")
+    .select("last_used_at")
+    .eq("user_id", user.id)
+    .is("revoked_at", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+
   return (
     <section className="flex flex-col gap-7">
       <h1 className="text-4xl font-bold">{t("profile.title")}</h1>
@@ -73,6 +87,8 @@ export default async function SettingsPage() {
           />
         )}
       </div>
+
+      <HealthConnect connected={!!token} lastUsed={token?.last_used_at ?? null} apiUrl={`${proto}://${host}/api/health`} />
 
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">

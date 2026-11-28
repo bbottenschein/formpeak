@@ -127,7 +127,7 @@ Aufwand: ● klein · ●● mittel · ●●● groß.
 | S2 | Rückkehr nach Verletzung: Stufenplan mit Kriterien, Physio-Freigabe | Steuern | Rückfälle, Tage bis Rückkehr | ●● |
 | S3 | Krankheitsmodus mit Rückkehr-Woche | Steuern | Ausfalltage | ● |
 | S4 | Was-wäre-wenn beim Planen (Korridor-Vorschau) | Steuern | Wochen im Korridor | ● |
-| S5 | Apple Health / Health Connect / Waage (zurückgestellt) | Steuern | Check-in-Dauer | ●●● |
+| S5 | Apple Health / Waage (FitDays) per iPhone-Kurzbefehl – **umgesetzt** (nativ HealthKit erst mit Expo) | Steuern | Check-in-Dauer | ●●● |
 | S6 | GPS-Uhr fürs Match (Garmin, Polar, Apple Watch) | Steuern | Genauigkeit Last | ●●● |
 | S7 | Zyklus-Tracking (optional, standardmäßig aus) | Steuern | Nutzung Spielerinnen | ●● |
 | B1 | Messen mit dem Handy: Sprintzeit und Sprunghöhe per Video | Beweisen | Durchgeführte Tests | ●●● |

@@ -9,6 +9,24 @@ export interface MorningFormData {
   existing: boolean;
   /** Hat in den letzten 60 Tagen den Ruhepuls gemessen – nur dann fragt der Check-in danach. */
   measuresPulse: boolean;
+  /** Heute per Kurzbefehl aus Apple Health übernommen (docs/MASSNAHMEN.md S5). */
+  fromHealth: { restingHr: number | null; sleepHours: number | null };
+}
+
+/** Heutige Werte aus Apple Health (Kurzbefehl), falls vorhanden. */
+async function healthToday(userId: string, today: string): Promise<MorningFormData["fromHealth"]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("health_samples").select("kind, value").eq("user_id", userId).eq("date", today);
+  const get = (k: string) => {
+    const row = data?.find((r) => r.kind === k);
+    return row ? Number(row.value) : null;
+  };
+  const sleep = get("sleep_hours");
+  return {
+    restingHr: get("resting_hr"),
+    // Der Schieberegler kennt 3–12 h in halben Stunden.
+    sleepHours: sleep == null ? null : Math.min(12, Math.max(3, Math.round(sleep * 2) / 2)),
+  };
 }
 
 /**
@@ -24,6 +42,7 @@ export async function getMorningFormData(userId: string, today: string): Promise
     .eq("kind", "morning")
     .gte("date", addDays(today, -60))
     .not("resting_hr", "is", null);
+  const fromHealth = await healthToday(userId, today);
   const measuresPulse = (pulses ?? 0) > 0;
   const { data: latest } = await supabase
     .from("checkins")
@@ -36,7 +55,13 @@ export async function getMorningFormData(userId: string, today: string): Promise
     .limit(1)
     .maybeSingle();
 
-  if (!latest) return { values: EMPTY_MORNING, existing: false, measuresPulse };
+  if (!latest)
+    return {
+      existing: false,
+      measuresPulse,
+      fromHealth,
+      values: { ...EMPTY_MORNING, sleepHours: fromHealth.sleepHours ?? EMPTY_MORNING.sleepHours, restingHr: fromHealth.restingHr },
+    };
 
   const existing = latest.date === today;
   const { data: pains } = await supabase
@@ -47,14 +72,15 @@ export async function getMorningFormData(userId: string, today: string): Promise
   return {
     existing,
     measuresPulse,
+    fromHealth,
     values: {
-      sleepHours: Number(latest.sleep_hours),
+      sleepHours: existing ? Number(latest.sleep_hours) : (fromHealth.sleepHours ?? Number(latest.sleep_hours)),
       sleepQuality: latest.sleep_quality,
       energy: latest.energy,
       soreness: latest.soreness,
       stress: latest.stress,
       // Der Puls wird jeden Tag neu gemessen – nur beim Bearbeiten vorbelegen.
-      restingHr: existing ? latest.resting_hr : null,
+      restingHr: existing ? (latest.resting_hr ?? fromHealth.restingHr) : fromHealth.restingHr,
       pains: (pains ?? []).filter((p) => p.intensity > 0) as MorningCheckinInput["pains"],
     },
   };

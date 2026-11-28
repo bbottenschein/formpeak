@@ -23,12 +23,21 @@ const SCALE_LABELS: Record<Scale, [MessageKey, MessageKey]> = {
 /**
  * Morgen-Check-in in 5 Tipps (docs/MASSNAHMEN.md 4.2): Schlaf (Dauer vorbelegt, Qualität antippen),
  * Energie, Muskelkater, Stress, Schmerz. „Nein, alles gut“ speichert direkt – keine Zusammenfassung.
- * Den Ruhepuls fragt die App nur, wer ihn schon einmal gemessen hat (oder auf Wunsch).
+ * Den Ruhepuls fragt die App nur, wer ihn schon einmal gemessen hat (oder auf Wunsch) – und nicht,
+ * wenn er heute schon aus Apple Health kam (docs/MASSNAHMEN.md S5).
  */
-export function MorningForm({ initial, measuresPulse }: { initial: MorningCheckinInput; measuresPulse: boolean }) {
+export function MorningForm({
+  initial,
+  measuresPulse,
+  pulseFromHealth = null,
+}: {
+  initial: MorningCheckinInput;
+  measuresPulse: boolean;
+  pulseFromHealth?: number | null;
+}) {
   const t = useT();
   const [v, setV] = useState<MorningCheckinInput>(initial);
-  const [withPulse, setWithPulse] = useState(measuresPulse || initial.restingHr != null);
+  const [withPulse, setWithPulse] = useState(pulseFromHealth == null && (measuresPulse || initial.restingHr != null));
   const steps: Step[] = ["sleep", "energy", "soreness", "stress", ...(withPulse ? (["restingHr"] as const) : []), "pain"];
   const [index, setIndex] = useState(0);
   const [startedAt] = useState(() => Date.now());
@@ -79,6 +88,7 @@ export function MorningForm({ initial, measuresPulse }: { initial: MorningChecki
             lowLabel={t(SCALE_LABELS.sleepQuality[0])}
             highLabel={t(SCALE_LABELS.sleepQuality[1])}
           />
+          {pulseFromHealth != null && !withPulse && <p className="text-xs text-muted">{t("health.fromHealth", { value: pulseFromHealth })}</p>}
         </>
       )}
 
@@ -123,7 +133,7 @@ export function MorningForm({ initial, measuresPulse }: { initial: MorningChecki
               {state.error}
             </p>
           )}
-          {!withPulse && (
+          {!withPulse && pulseFromHealth == null && (
             <button
               type="button"
               onClick={() => {

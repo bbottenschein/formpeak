@@ -323,3 +323,21 @@ Umsetzung von `docs/MASSNAHMEN.md` B4 (`src/features/goals/benchmarks.ts`).
   Anlauf bzw. Kraftmessplatte). Für Kraft-, Körper-, Prävention- und 3-km-Tests gibt es bewusst
   keine Vergleichswerte, solange keine passende geprüfte Studie vorliegt. Die Haugen-Daten zur
   norwegischen Liga (2013) waren nicht im Volltext zugänglich und sind deshalb nicht enthalten.
+
+## Apple Health und Waage per Kurzbefehl (28.11.2026)
+
+Eine Web-App kann Apple Health nicht lesen. Deshalb schickt ein iPhone-Kurzbefehl (Automation,
+z. B. täglich 7:00) Ruhepuls, Schlaf, Gewicht und HRV an `POST /api/health`. Die FitDays-Waage
+schreibt das Gewicht in Apple Health, von dort holt es der Kurzbefehl.
+
+- **Verbindung:** Profil › „Apple Health & Waage“ erstellt einen persönlichen Schlüssel (`fp_…`),
+  der nur einmal angezeigt wird; gespeichert wird nur die SHA-256-Prüfsumme (`api_tokens`).
+  „Trennen“ oder ein neuer Schlüssel macht den alten sofort ungültig. Schritt-für-Schritt-Anleitung
+  steht direkt in der Karte.
+- **Daten:** `health_samples` (ein Wert pro Tag und Art, RLS nur Besitzer, im Export enthalten).
+  Gewicht landet zusätzlich in den Körpermaßen (Progress), der Ruhepuls im heutigen Check-in, wenn
+  dort noch keiner steht. Zahlen mit Komma oder Einheit sind erlaubt, Schlaf in h, min oder s.
+- **Check-in:** Schlafdauer ist mit dem Health-Wert vorbelegt; kam der Ruhepuls aus Apple Health,
+  entfällt der Puls-Schritt (kurzer Hinweis stattdessen).
+- **Grenzen:** HRV wird gespeichert, fließt aber noch nicht in die Readiness ein. Ohne Kurzbefehl
+  bleibt alles wie bisher (manuelle Eingabe).
