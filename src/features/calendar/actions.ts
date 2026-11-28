@@ -7,6 +7,8 @@ import { recomputeDailyMetrics } from "@/features/today/metrics";
 import { userToday } from "@/lib/date";
 import { getT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { isAllowedCalendarUrl } from "./ical";
+import { fetchCalendar, syncFixtures } from "./import";
 
 const seriesSchema = z
   .object({
@@ -90,4 +92,47 @@ export async function endSeries(seriesId: string) {
   await recomputeDailyMetrics(user.id, today, today);
   revalidatePath("/calendar");
   revalidatePath("/week");
+}
+
+export type ImportState = { error?: string; result?: { added: number; updated: number; cancelled: number } };
+
+/**
+ * Spielplan importieren (docs/MASSNAHMEN.md P2): Kalender-Link (wird gespeichert und täglich
+ * abgeglichen) oder .ics-Datei (einmalig).
+ */
+export async function importCalendar(_prev: ImportState, formData: FormData): Promise<ImportState> {
+  const user = await getCurrentUser();
+  const t = getT(user.locale);
+  const supabase = await createClient();
+  const rawUrl = String(formData.get("url") ?? "").trim();
+  const file = formData.get("file");
+  let ics: string | null = null;
+
+  if (file instanceof File && file.size > 0) {
+    if (file.size > 1_000_000) return { error: t("calendar.import.errorFile") };
+    ics = await file.text();
+    if (!/BEGIN:VCALENDAR/i.test(ics)) return { error: t("calendar.import.errorFile") };
+  } else if (rawUrl) {
+    const url = rawUrl.replace(/^webcal:\/\//i, "https://");
+    if (!isAllowedCalendarUrl(url)) return { error: t("calendar.import.errorUrl") };
+    ics = await fetchCalendar(url);
+    if (!ics) return { error: t("calendar.import.errorFetch") };
+    await supabase.from("profiles").update({ fixture_ical_url: url, fixture_synced_at: new Date().toISOString() }).eq("id", user.id);
+  } else {
+    return { error: t("calendar.import.errorEmpty") };
+  }
+
+  const result = await syncFixtures(supabase, user.id, user.timezone, ics);
+  const today = userToday(user.timezone);
+  await recomputeDailyMetrics(user.id, today, today);
+  for (const p of ["/", "/week", "/calendar"]) revalidatePath(p);
+  return { result };
+}
+
+/** Abo des Kalenders beenden (importierte Termine bleiben). */
+export async function removeCalendarUrl() {
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+  await supabase.from("profiles").update({ fixture_ical_url: null }).eq("id", user.id);
+  revalidatePath("/calendar");
 }

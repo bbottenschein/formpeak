@@ -81,6 +81,7 @@ export default async function LogPage() {
         </div>
       )}
 
+      <div id="body" className="scroll-mt-20" />
       <BodyForm weight={body?.weight_kg == null ? null : Number(body.weight_kg)} waist={body?.waist_cm == null ? null : Number(body.waist_cm)} />
     </section>
   );

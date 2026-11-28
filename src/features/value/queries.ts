@@ -1,11 +1,12 @@
 import "server-only";
-import { addDays, type IsoDate } from "@/core/load";
+import { addDays, computeReadiness, loadZone, projectedAcwr, type IsoDate } from "@/core/load";
 import { lowerIsBetter, type TestKey } from "@/features/goals/tests";
 import type { GoalType } from "@/features/goals/schema";
 import { loadSessions, toCoreSession } from "@/features/sessions/data";
 import { firstDataDate } from "@/features/today/metrics";
 import type { createClient } from "@/lib/supabase/server";
 import { valueBalance, type ValueBalance } from "./kpis";
+import type { RatedMatch } from "./patterns";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -67,4 +68,55 @@ export async function getUsageSummary(supabase: Supabase, weeks = 8): Promise<Us
     return [];
   }
   return (data ?? []) as UsageWeek[];
+}
+
+/** Bewertete Spiele des letzten Jahres mit Readiness, Schlaf und Load am Matchday (B2). */
+export async function getRatedMatches(supabase: Supabase, userId: string, today: IsoDate): Promise<RatedMatch[]> {
+  const from = addDays(today, -365);
+  const { data: matches } = await supabase
+    .from("sessions")
+    .select("date, match_rating")
+    .eq("user_id", userId)
+    .eq("type", "match")
+    .eq("status", "done")
+    .not("match_rating", "is", null)
+    .gte("date", from)
+    .lte("date", today);
+  const rated = (matches ?? []) as { date: string; match_rating: number }[];
+  if (rated.length === 0) return [];
+  const dates = rated.map((m) => m.date);
+  const earliest = dates.reduce((a, b) => (a < b ? a : b));
+  const [{ data: metrics }, { data: checkins }, rows, first] = await Promise.all([
+    supabase.from("daily_metrics").select("date, readiness").eq("user_id", userId).in("date", dates),
+    supabase
+      .from("checkins")
+      .select("date, sleep_hours, sleep_quality, energy, soreness, stress, resting_hr")
+      .eq("user_id", userId)
+      .eq("kind", "morning")
+      .in("date", dates),
+    loadSessions(supabase, userId, addDays(earliest, -35), today),
+    firstDataDate(supabase, userId),
+  ]);
+  const core = rows.map(toCoreSession);
+  return rated.map((m) => {
+    const zone = loadZone(projectedAcwr(core, m.date, today, first));
+    const c = (checkins ?? []).find((x) => x.date === m.date);
+    // Readiness aus daily_metrics; fehlt sie, aus dem Check-in des Tages (ohne Ruhepuls-Vergleich).
+    const stored = (metrics ?? []).find((x) => x.date === m.date)?.readiness ?? null;
+    const readiness =
+      stored ??
+      (c
+        ? computeReadiness(
+            { date: c.date, sleepHours: Number(c.sleep_hours), sleepQuality: c.sleep_quality, energy: c.energy, soreness: c.soreness, stress: c.stress, restingHr: null },
+            [],
+          ).score
+        : null);
+    return {
+      date: m.date,
+      rating: m.match_rating,
+      readiness,
+      sleepHours: c ? Number(c.sleep_hours) : null,
+      inCorridor: zone == null ? null : zone === "in",
+    };
+  });
 }

@@ -15,15 +15,18 @@ const MINUTES = [0, 15, 30, 45, 60, 75, 90] as const;
 export function QuickFeedback({ sessionId, title, meta, isMatch = false }: { sessionId: string; title: string; meta: string; isMatch?: boolean }) {
   const t = useT();
   const [minutes, setMinutes] = useState<number | null>(null);
+  // Eigene Spielnote (B2 „Deine Muster“); 0 Minuten = nicht gespielt → keine Note.
+  const [rating, setRating] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
-  const needMinutes = isMatch && minutes == null;
+  const needRating = isMatch && minutes != null && minutes > 0 && rating == null;
+  const needMinutes = (isMatch && minutes == null) || needRating;
 
   function pick(rpe: number) {
     setPicked(rpe);
     startTransition(async () => {
-      const res = await quickFeedback(sessionId, rpe, isMatch ? minutes : null);
+      const res = await quickFeedback(sessionId, rpe, isMatch ? minutes : null, isMatch ? rating : null);
       setSaved(res.ok);
     });
   }
@@ -61,6 +64,30 @@ export function QuickFeedback({ sessionId, title, meta, isMatch = false }: { ses
                 {m}
               </button>
             ))}
+          </div>
+        </>
+      )}
+      {isMatch && minutes != null && minutes > 0 && (
+        <>
+          <p className="eyebrow text-xs">{t("overview.ratingHint")}</p>
+          <div className="grid grid-cols-5 gap-1" role="radiogroup" aria-label={t("overview.ratingHint")}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={rating === n}
+                disabled={pending || saved}
+                onClick={() => setRating(n)}
+                className={chip(rating === n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+          <div className="flex justify-between text-xs text-muted">
+            <span>{t("overview.ratingLow")}</span>
+            <span>{t("overview.ratingHigh")}</span>
           </div>
         </>
       )}

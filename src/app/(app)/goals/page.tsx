@@ -8,6 +8,8 @@ import { GoalArchive, GoalPeriod, ProgressCard } from "@/features/goals/goal-sec
 import { ProgressTrends } from "@/features/goals/progress-trends";
 import { getConsistency } from "@/features/review/queries";
 import { computeTodayWithTrend } from "@/features/today/metrics";
+import { PatternsCard } from "@/features/value/patterns-card";
+import { getRatedMatches } from "@/features/value/queries";
 import { archiveIfEnded, getArchive } from "@/features/goals/lifecycle";
 import { getGoal, getGoalWithTests } from "@/features/goals/queries";
 import { emptyGoal } from "@/features/goals/schema";
@@ -30,7 +32,7 @@ export default async function GoalsPage() {
   const today = userToday(user.timezone);
   const supabase = await createClient();
   await archiveIfEnded(supabase, user.id, today);
-  const [{ goal, frame }, { tests }, off, archive, { data: meta }, { trend }, consistency] = await Promise.all([
+  const [{ goal, frame }, { tests }, off, archive, { data: meta }, { trend }, consistency, rated] = await Promise.all([
     getGoal(user.id),
     getGoalWithTests(user.id),
     getOffseason(supabase, user.id, today),
@@ -38,6 +40,7 @@ export default async function GoalsPage() {
     supabase.from("goals").select("starts_on, created_at").eq("user_id", user.id).eq("active", true).maybeSingle(),
     computeTodayWithTrend(user.id, today, 28),
     getConsistency(supabase, user.id, today),
+    getRatedMatches(supabase, user.id, today),
   ]);
 
   if (!goal) {
@@ -105,6 +108,7 @@ export default async function GoalsPage() {
             </Info>
           </div>
         )}
+        <PatternsCard matches={rated} t={t} />
         <ProgressTrends userId={user.id} today={today} trend={trend} t={t} />
         <Link href={`/review?kind=month&from=${today.slice(0, 8)}01`} className="card flex items-center justify-between gap-3">
           <span className="font-display text-lg font-semibold uppercase tracking-wide">{t("balance.cta")}</span>

@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">{children}</main>
       {/* KI-Chat unten rechts – nur mit API-Schlüssel. */}
       {hasAnthropicKey() && <CoachChatClient />}
-      <TabBar />
+      <TabBar coach={hasAnthropicKey()} />
       <AppOpen />
     </>
   );

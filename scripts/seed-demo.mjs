@@ -1,5 +1,5 @@
 /**
- * Demo-Spieler mit 6 Wochen realistischer Daten für Dry Testing – NUR lokal.
+ * Demo-Spieler mit 12 Wochen realistischer Daten für Dry Testing – NUR lokal.
  *   npx supabase start && node scripts/seed-demo.mjs [YYYY-MM-DD als „heute“]
  * Legt demo@test.local (Passwort demo-pass-1) neu an: feste Termine (Training Di/Do, Spiel Sa),
  * Check-ins, Feedback, Gym-Sätze mit Steigerung, eine Schmerzphase, Ziel mit Referenztests.
@@ -50,9 +50,9 @@ const series = must(
   await db
     .from("fixture_series")
     .insert([
-      { user_id: uid, kind: "training", title: "Training", weekdays: [2], start_time: "19:00", duration_min: 90, expected_intensity: "medium", default_rpe: 6, valid_from: day(-60) },
-      { user_id: uid, kind: "training", title: "Training", weekdays: [4], start_time: "19:00", duration_min: 90, expected_intensity: "high", default_rpe: 7, valid_from: day(-60) },
-      { user_id: uid, kind: "match", title: "Spiel", weekdays: [6], start_time: "15:00", duration_min: 90, expected_intensity: "high", default_rpe: 8, valid_from: day(-60) },
+      { user_id: uid, kind: "training", title: "Training", weekdays: [2], start_time: "19:00", duration_min: 90, expected_intensity: "medium", default_rpe: 6, valid_from: day(-90) },
+      { user_id: uid, kind: "training", title: "Training", weekdays: [4], start_time: "19:00", duration_min: 90, expected_intensity: "high", default_rpe: 7, valid_from: day(-90) },
+      { user_id: uid, kind: "match", title: "Spiel", weekdays: [6], start_time: "15:00", duration_min: 90, expected_intensity: "high", default_rpe: 8, valid_from: day(-90) },
     ])
     .select("id, weekdays, kind"),
 );
@@ -93,10 +93,11 @@ must(
 
 let checkins = 0;
 let sessions = 0;
-for (let i = -42; i < 0; i++) {
+for (let i = -84; i < 0; i++) {
   const d = day(i);
   const w = dow(d);
   // Morgen-Check-in an ca. 85 % der Tage; Montag nach dem Spiel etwas müder.
+  let energy = null;
   if (rnd() < 0.85) {
     const tired = w === 0 || w === 1;
     const c = must(
@@ -107,8 +108,9 @@ for (let i = -42; i < 0; i++) {
           date: d,
           kind: "morning",
           sleep_hours: tired ? 6.5 : 7 + pick(0, 3) / 2,
-          sleep_quality: pick(tired ? 2 : 3, 5),
-          energy: pick(tired ? 2 : 3, 5),
+          // Am Matchday streuen Schlaf und Energie stärker (Demo für „Deine Muster“).
+          sleep_quality: pick(tired || w === 6 ? 2 : 3, 5),
+          energy: (energy = pick(tired || w === 6 ? 2 : 3, 5)),
           soreness: tired ? pick(3, 4) : pick(1, 3),
           stress: pick(1, i > -10 ? 4 : 3),
           resting_hr: rnd() < 0.5 ? 54 + pick(0, 8) : null,
@@ -122,14 +124,12 @@ for (let i = -42; i < 0; i++) {
       must(await db.from("pain_entries").insert({ user_id: uid, date: d, checkin_id: c.id, region: "groin", side: "left", intensity: i === -8 ? 4 : 3, kind: "muscle" }));
     }
   }
-  if (rnd() < 0.4) {
-    must(await db.from("checkins").insert({ user_id: uid, date: d, kind: "evening", daily_load: pick(2, 4), evening_stress: pick(1, 4), evening_energy: pick(2, 4), steps: pick(4, 12) * 1000 }));
-  }
   // Fußball mit Feedback (ca. 80 %), Rest bleibt offen.
   const s = seriesFor(d);
   if (s) {
     const isMatch = s.kind === "match";
-    const fb = rnd() < 0.8;
+    // Spiele immer mit Feedback (Spielnote für „Deine Muster“), Training zu ca. 80 %.
+    const fb = isMatch || rnd() < 0.8;
     must(
       await db.from("sessions").insert({
         user_id: uid, date: d, type: s.kind, status: fb ? "done" : "planned", series_id: s.id, series_date: d, is_fixture: true,
@@ -137,12 +137,14 @@ for (let i = -42; i < 0; i++) {
         expected_intensity: isMatch || w === 4 ? "high" : "medium",
         rpe: fb ? pick(isMatch ? 7 : 5, isMatch ? 9 : 7) : null, fatigue: fb ? pick(2, 4) : null,
         match_minutes: isMatch && fb ? pick(60, 90) : null, planned_by: "user",
+        // Spielnote folgt grob der Energie am Morgen (Demo für „Deine Muster“).
+        match_rating: isMatch && fb ? Math.max(1, Math.min(5, (energy ?? 3) - 1 + pick(0, 1))) : null,
       }),
     );
     sessions++;
   }
   // Gym Mo + Mi mit langsam steigenden Gewichten (eine Woche ausgelassen).
-  if ((w === 1 || w === 3) && !(i >= -16 && i <= -12)) {
+  if (i >= -42 && (w === 1 || w === 3) && !(i >= -16 && i <= -12)) {
     const progress = Math.floor((i + 42) / 7) * 2.5;
     const g = must(
       await db
@@ -169,7 +171,7 @@ for (let i = -42; i < 0; i++) {
       );
     }
   }
-  if (w === 1) must(await db.from("body_measurements").insert({ user_id: uid, date: d, weight_kg: Math.round((78 + (i + 42) / 42) * 10) / 10, waist_cm: 82 }));
+  if (i >= -42 && w === 1) must(await db.from("body_measurements").insert({ user_id: uid, date: d, weight_kg: Math.round((78 + (i + 42) / 42) * 10) / 10, waist_cm: 82 }));
 }
 
 console.log(`Demo-Spieler angelegt: ${EMAIL} / demo-pass-1 · ${checkins} Check-ins · ${sessions} Einheiten · heute = ${today}`);

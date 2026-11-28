@@ -7,7 +7,7 @@ import type { createClient } from "@/lib/supabase/server";
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 export const SESSION_COLUMNS =
-  "id, date, start_time, type, status, series_id, is_fixture, expected_intensity, gym_focus, duration_min, target_rpe, default_rpe, rpe, fatigue, match_minutes, planned_by, rationale, against_recommendation, notes, title, adjustment, adjusted_on, basis, focus";
+  "id, date, start_time, type, status, series_id, is_fixture, expected_intensity, gym_focus, duration_min, target_rpe, default_rpe, rpe, fatigue, match_minutes, planned_by, rationale, against_recommendation, notes, title, adjustment, adjusted_on, basis, focus, match_rating";
 
 export interface SessionRow {
   id: string;
@@ -33,6 +33,8 @@ export interface SessionRow {
   title: string | null;
   /** Warum die Einheit heute nach dem Check-in angepasst wurde (tägliche Anpassung). */
   adjustment: "light_red" | "light_yellow" | "pain" | "rules" | "raise" | null;
+  /** Eigene Spielnote 1–5 (nur Spiele). */
+  match_rating: number | null;
   adjusted_on: string | null;
   /** Wissenschaftliche Grundlage einer vorgeschlagenen Einheit (Schlüssel aus plan/basis.ts). */
   basis: string[];

@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useT } from "@/lib/i18n/client";
 import { chatCoach, type ChatMessage } from "./actions";
+import { COACH_EVENT } from "./open";
 
 const STORE = "formpeak:coach";
 
 /**
- * KI-Chat unten rechts: Fragen stellen oder das heutige Training ändern lassen
+ * KI-Chat (Tab „Coach“): Fragen stellen oder das heutige Training ändern lassen
  * („Beinpresse ist belegt“). Der Verlauf bleibt bis zum Schließen der App erhalten.
  */
 export function CoachChat() {
@@ -55,21 +56,21 @@ export function CoachChat() {
     });
   };
 
+  // Geöffnet über den Tab „Coach“ (docs/MASSNAHMEN.md 4.5) statt über einen schwebenden Knopf.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const prefill = (e as CustomEvent<string | undefined>).detail;
+      if (prefill) setDraft(prefill);
+      dialog.current?.showModal();
+    };
+    window.addEventListener(COACH_EVENT, onOpen);
+    return () => window.removeEventListener(COACH_EVENT, onOpen);
+  }, []);
+
   const suggestions = [t("coach.example1"), t("coach.example2"), t("coach.example3")];
 
   return (
     <>
-      <button
-        type="button"
-        aria-label={t("coach.open")}
-        onClick={() => dialog.current?.showModal()}
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] right-4 z-20 flex size-12 items-center justify-center rounded-full border border-line bg-surface-raised text-foreground shadow-sm transition hover:border-primary"
-      >
-        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-          <path d="M5 18l-1.5 3.5L8 20h8a4 4 0 004-4V8a4 4 0 00-4-4H8a4 4 0 00-4 4v8c0 .7.2 1.4.5 2" strokeLinejoin="round" />
-          <path d="M9 10.5h6M9 14h4" strokeLinecap="round" />
-        </svg>
-      </button>
       <dialog
         ref={dialog}
         onClick={(e) => e.target === dialog.current && dialog.current?.close()}

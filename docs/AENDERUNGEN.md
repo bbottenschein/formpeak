@@ -175,3 +175,22 @@ Umsetzung von `docs/MASSNAHMEN.md` 4.1, 3.1 und 5.x.
 - **Kalender:** Wochenfokus und Zusatzeinheiten in einer Zeile, „Woche neu planen“ als Link; der
   Regel-Plan nennt bei mehreren Schwerpunkten alle.
 - **Ziel:** nur die gewählten Schwerpunkte groß, alle sieben erst über „Ändern“.
+
+## Schnell-Blatt, Spielplan-Import, Deine Muster (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` 4.5, P2 und B2.
+
+- **„+“ als Schnell-Blatt:** Check-in, Feedback nachtragen, Gym-Einheit, Einheit planen, Körpermaße.
+  Die Seite `/log` bleibt als Ziel für „Feedback nachtragen“ und Körpermaße.
+- **Coach als Tab:** Der KI-Chat öffnet sich über „Coach“ in der Tab-Leiste (Heute · Ziel · + ·
+  Kalender · Coach) statt über einen schwebenden Knopf; ohne API-Schlüssel vier Tabs.
+- **Spielplan-Import** (Kalender → Feste Termine verwalten): iCal-Link (https/webcal, wird täglich im
+  Job abgeglichen) oder .ics-Datei. Neue Termine, Verlegungen und Absagen kommen an; Termine am selben
+  Tag aus einer Serie werden verknüpft. Nur öffentliche https-Adressen (Schutz vor internen Abrufen),
+  höchstens 2 MB. Training wird am Titel erkannt, sonst Spiel.
+- **Spielnote** (1–5) im Feedback nach dem Spiel (nach den Spielminuten, vor der Anstrengung).
+- **Deine Muster** unter Ziel → Progress: Spielnote im Vergleich zu Readiness (≥ 70), Schlaf (≥ 8 h)
+  und Load im Korridor am Matchday. Erst ab 6 bewerteten Spielen, 3 je Gruppe und 0,3 Punkten
+  Unterschied; als Zusammenhang, nicht als Ursache formuliert.
+- Migration `20261211000000_fixture_import.sql` (`sessions.external_uid`, `sessions.match_rating`,
+  `profiles.fixture_ical_url`, `profiles.fixture_synced_at`).

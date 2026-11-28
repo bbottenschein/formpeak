@@ -22,7 +22,8 @@
     "minutes": "{value} min",
     "optional": "optional",
     "info": "Info",
-    "gotIt": "Verstanden"
+    "gotIt": "Verstanden",
+    "close": "Schließen"
   },
   "auth": {
     "loginTitle": "Anmelden",
@@ -137,7 +138,8 @@
     "profile": "Profil",
     "home": "Home",
     "goal": "Ziel",
-    "log": "Erfassen"
+    "log": "Erfassen",
+    "coach": "Coach"
   },
   "checkin": {
     "title": "Morgen-Check-in",
@@ -303,7 +305,24 @@
     "since": "seit {date}",
     "until": "bis {date}",
     "errorInvalid": "Bitte Art, mindestens einen Wochentag, Dauer und Datum angeben.",
-    "errorSave": "Die Serie konnte nicht gespeichert werden."
+    "errorSave": "Die Serie konnte nicht gespeichert werden.",
+    "import": {
+      "title": "Spielplan importieren",
+      "info": "Füge den Kalender-Link deines Vereins oder Teams ein (iCal, beginnt mit https:// oder webcal://). Die App gleicht ihn täglich ab: neue Spiele, Verlegungen und Absagen kommen automatisch an. Alternativ eine .ics-Datei hochladen (einmalig).",
+      "infoTypes": "Termine mit „Training“ im Titel werden Training, alles andere Spiel. Gibt es am selben Tag schon einen Termin aus deiner Serie, wird er verknüpft statt doppelt angelegt.",
+      "urlPlaceholder": "https://… oder webcal://…",
+      "orFile": "oder .ics-Datei",
+      "submit": "Importieren",
+      "refresh": "Jetzt abgleichen",
+      "pending": "Wird abgeglichen …",
+      "subscribed": "Kalender abonniert, zuletzt abgeglichen",
+      "remove": "Abo beenden",
+      "result": "{added} neu · {updated} aktualisiert · {cancelled} abgesagt",
+      "errorUrl": "Bitte einen öffentlichen https- oder webcal-Link angeben.",
+      "errorFetch": "Der Kalender konnte nicht geladen werden. Stimmt der Link?",
+      "errorFile": "Das ist keine gültige .ics-Datei (höchstens 1 MB).",
+      "errorEmpty": "Bitte einen Link einfügen oder eine Datei wählen."
+    }
   },
   "week": {
     "title": "Kalender",
@@ -505,7 +524,10 @@
     "feedbackSaved": "Gespeichert",
     "feedbackDetails": "Details",
     "rpeHint": "Wie anstrengend? 0–10",
-    "minutesHint": "Wie lange hast du gespielt? (Minuten)"
+    "minutesHint": "Wie lange hast du gespielt? (Minuten)",
+    "ratingHint": "Wie lief dein Spiel?",
+    "ratingLow": "schwach",
+    "ratingHigh": "sehr gut"
   },
   "profile": {
     "title": "Profil",
@@ -1203,7 +1225,8 @@
     "planShort": "Einheit planen",
     "bodyInfo": "Für die Ziele Muskelaufbau und Gewichtsabnahme. Am besten morgens nach dem Aufstehen messen – die App bildet daraus Wochenschnitte.",
     "checkin": "Check-in",
-    "morningShort": "Morgen"
+    "morningShort": "Morgen",
+    "feedbackShort": "Feedback nachtragen"
   },
   "header": {
     "profile": "Profil"
@@ -1576,5 +1599,15 @@
     "confirming": "Wird bestätigt …",
     "change": "Ändern",
     "info": "Einmal pro Woche: ein Satz zur letzten Woche und deine kommende Woche auf einen Blick – Termine, Plan, Load-Korridor und Sprint-Dosis. Stimmt etwas nicht (Spiel verlegt, keine Zeit), ändere es jetzt, dann passt der Plan die ganze Woche."
+  },
+  "patterns": {
+    "title": "Deine Muster",
+    "empty": "Ab etwa 6 bewerteten Spielen zeigt die App hier, was bei dir den Unterschied macht. Die Spielnote gibst du beim Feedback nach dem Spiel ab.",
+    "none": "Noch kein deutlicher Unterschied in deinen Daten – weiter bewerten.",
+    "readiness": "An Matchdays mit Readiness ab 70 bewertest du dein Spiel im Schnitt mit {good}, sonst mit {other}.",
+    "sleep": "Nach mindestens 8 Stunden Schlaf bewertest du dein Spiel im Schnitt mit {good}, sonst mit {other}.",
+    "corridor": "Mit Load im Korridor bewertest du dein Spiel im Schnitt mit {good}, sonst mit {other}.",
+    "count": "{count} bewertete Spiele",
+    "info": "Zusammenhänge aus deinen eigenen Daten: deine Spielnote (1–5) neben deinen Werten am Matchday. Das sind Hinweise, keine Beweise – wenige Spiele, viele andere Einflüsse (Gegner, Position, Wetter). Gezeigt wird ein Muster erst ab 3 Spielen je Gruppe und mindestens 0,3 Punkten Unterschied."
   }
 }

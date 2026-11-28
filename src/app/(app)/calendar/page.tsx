@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/features/auth/session";
 import { endSeries } from "@/features/calendar/actions";
+import { ImportForm } from "@/features/calendar/import-form";
 import { SeriesForm } from "@/features/calendar/series-form";
 import { SERIES_COLUMNS, type SeriesRow } from "@/features/sessions/data";
 import { userToday } from "@/lib/date";
@@ -26,6 +27,7 @@ export default async function CalendarPage() {
     .order("kind", { ascending: false })
     .order("created_at");
   const series = (data ?? []) as SeriesRow[];
+  const { data: profile } = await supabase.from("profiles").select("fixture_ical_url, fixture_synced_at").eq("id", user.id).single();
 
   return (
     <section className="flex flex-col gap-6">
@@ -33,6 +35,8 @@ export default async function CalendarPage() {
         <h1 className="text-4xl font-bold">{t("calendar.title")}</h1>
         <p className="mt-1 text-sm text-muted">{t("calendar.intro")}</p>
       </div>
+
+      <ImportForm url={profile?.fixture_ical_url ?? null} syncedAt={profile?.fixture_synced_at ?? null} />
 
       <div className="flex flex-col gap-2">
         <h2 className="eyebrow">{t("calendar.series")}</h2>
