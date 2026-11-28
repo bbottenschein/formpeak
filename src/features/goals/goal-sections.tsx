@@ -1,4 +1,5 @@
 import { diffDays } from "@/core/load";
+import Link from "next/link";
 import { Info } from "@/features/ui/info";
 import type { Translate } from "@/lib/i18n/translate";
 import { forecast, roundForUnit, type Point } from "./forecast";
@@ -7,6 +8,7 @@ import { estimated1rmFrom5rm, progress, testSchedule, type TestEntry } from "./p
 import type { GoalInput } from "./schema";
 import { TestResultForm } from "./test-result-form";
 import { lowerIsBetter, SELF_TESTS, type TestKey } from "./tests";
+import { isVideoTest } from "./video-measure";
 
 const date = (d: string) =>
   new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
@@ -84,6 +86,11 @@ export function ProgressCard({
       </div>
 
       {schedule.next && schedule.daysUntil != null && schedule.daysUntil <= 3 && <TestResultForm testId={schedule.next.id} unit={unit} />}
+      {schedule.next && schedule.daysUntil != null && schedule.daysUntil <= 3 && isVideoTest(testKey) && (
+        <Link href={`/goals/measure/${testKey}`} className="self-start text-sm underline underline-offset-4">
+          {t("measure.cta")}
+        </Link>
+      )}
 
       {prog ? (
         <div className="flex flex-col gap-2">

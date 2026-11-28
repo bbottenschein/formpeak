@@ -292,3 +292,17 @@ Umsetzung von `docs/MASSNAHMEN.md` 4.7 (`src/features/offseason/suggest.ts`).
 - **Season vorschlagen**, wenn in der Off-Season wieder Fußballtermine anstehen oder laut Saisonplan
   Vorbereitung bzw. Season läuft → „Zurück mit dem Team?“ mit „Season starten“.
 - Nie während einer Pause; „Nicht jetzt“ blendet den Vorschlag 14 Tage aus (auf dem Gerät).
+
+## Messen mit dem Handy (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` B1 (`src/features/goals/video-measure.ts`, `/goals/measure/[key]`).
+
+- Für **10-m-Sprint, 20-m-Sprint und Sprunghöhe (CMJ)**: „Mit Video messen“ an der Testkarte, wenn
+  der Test fällig ist. Anleitung zum Filmen, Video wählen oder aufnehmen, Bild für Bild (±1/±10)
+  zu den zwei Momenten springen und markieren: Start/Ziel bzw. Absprung/Landung.
+- Sprint = Zeit zwischen den Marken (wie MySprint); Sprung = Höhe aus der Flugzeit, h = g·t²/8
+  (wie My Jump, per Meta-Analyse valide). Bildrate wird erkannt (sonst wählbar), die
+  Messunsicherheit (±1 Bild je Marke) steht im Info – Zeitlupe empfohlen.
+- Bis zu 3 Versuche, gespeichert wird der beste (Sprint kleinste Zeit, Sprung größte Höhe) als
+  Ergebnis des fälligen Tests. Warnung bei unplausiblen Werten.
+- **Das Video verlässt das Gerät nicht** – nur das Ergebnis wird gespeichert.

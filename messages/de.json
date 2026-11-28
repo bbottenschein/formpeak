@@ -658,17 +658,17 @@
       },
       "sprint10": {
         "name": "10-m-Sprint",
-        "how": "Aus dem Stand 10 m sprinten, mit dem Handy in Zeitlupe filmen, Zeit vom ersten Fußaufsetzen bis zur Linie ablesen. Bester von 3 Versuchen. Ergebnis: Sekunden.",
+        "how": "Aus dem Stand 10 m sprinten, seitlich in Zeitlupe filmen und hier unter „Mit Video messen“ Start und Ziel markieren. Bester von 3 Versuchen. Ergebnis: Sekunden.",
         "why": "Misst den Antritt – im Spiel entscheiden oft die ersten Meter. Für 10- und 20-m-Sprints ist eine gute Wiederholbarkeit belegt."
       },
       "sprint20": {
         "name": "20-m-Sprint",
-        "how": "Wie der 10-m-Sprint, nur über 20 m. Bester von 3 Versuchen. Ergebnis: Sekunden.",
+        "how": "Aus dem Stand 20 m sprinten, seitlich in Zeitlupe filmen und hier unter „Mit Video messen“ Start und Ziel markieren. Bester von 3 Versuchen. Ergebnis: Sekunden.",
         "why": "Misst Beschleunigung und Endgeschwindigkeit; mit gleichem Aufbau gut wiederholbar."
       },
       "cmj": {
         "name": "Sprunghöhe (Countermovement Jump)",
-        "how": "Hände an die Hüften, kurz in die Knie und so hoch wie möglich springen. Mit einer Sprung-App (z. B. My Jump) filmen. Bester von 3 Versuchen. Ergebnis: cm.",
+        "how": "Hände an die Hüften, kurz in die Knie und so hoch wie möglich springen. Mit dem Handy seitlich in Zeitlupe filmen und hier unter „Mit Video messen“ Absprung und Landung markieren. Bester von 3 Versuchen. Ergebnis: cm.",
         "why": "Misst die Schnellkraft der Beine; per Smartphone-App nachweislich valide und zuverlässig."
       },
       "squat_5rm": {
@@ -1776,5 +1776,41 @@
       "cta": "Season starten"
     },
     "later": "Nicht jetzt"
+  },
+  "measure": {
+    "cta": "Mit Video messen",
+    "eyebrow": "Messen mit dem Handy",
+    "setupTitle": "So filmst du",
+    "setup": {
+      "sprint": "Handy seitlich auf Höhe der Ziellinie aufstellen (oder halten lassen), Start- und Ziellinie mit Hütchen markieren, beide im Bild. Am besten in Zeitlupe filmen. Aus dem Stand starten, voll durchlaufen. Bis zu 3 Versuche.",
+      "cmj": "Handy auf Knöchelhöhe seitlich, etwa 1–2 m entfernt, Füße gut im Bild. Am besten in Zeitlupe. Hände an die Hüften, kurz in die Knie, so hoch wie möglich springen, mit gestreckten Beinen landen. Bis zu 3 Versuche."
+    },
+    "pick": "Video wählen oder aufnehmen",
+    "privacy": "Das Video bleibt auf deinem Gerät – gespeichert wird nur das Ergebnis.",
+    "scrub": "Position im Video",
+    "fps": "Bilder/s",
+    "detected": "erkannt",
+    "markStart": {
+      "sprint": "Start",
+      "cmj": "Absprung"
+    },
+    "markEnd": {
+      "sprint": "Ziel",
+      "cmj": "Landung"
+    },
+    "accuracyTitle": "Genauigkeit",
+    "accuracy": "Bei dieser Bildrate liegt die Messung auf etwa ±{value} s genau (ein Bild an jeder Marke). Zeitlupe mit 120 oder 240 Bildern pro Sekunde ist deutlich genauer.",
+    "method": {
+      "sprint": "Start = erstes Bild, in dem sich der Fuß bewegt. Ziel = erstes Bild, in dem der Oberkörper die Linie kreuzt. Immer gleich markieren, dann sind die Werte vergleichbar.",
+      "cmj": "Absprung = letztes Bild mit Bodenkontakt der Zehen. Landung = erstes Bild mit Bodenkontakt. Aus der Flugzeit berechnet die App die Höhe (wie die My-Jump-App, nachweislich valide)."
+    },
+    "implausible": "Ungewöhnlicher Wert – prüf die Marken noch einmal.",
+    "addAttempt": "Als Versuch {n} übernehmen",
+    "attempts": "Versuche",
+    "save": "Bester Versuch speichern: {value} {unit}",
+    "saved": "Gespeichert",
+    "noTest": "Für diesen Test ist kein Termin geplant – das Ergebnis wird nicht gespeichert.",
+    "back": "Zurück zum Ziel",
+    "otherVideo": "Anderes Video"
   }
 }
