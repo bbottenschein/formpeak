@@ -1763,5 +1763,18 @@
     "shareCorridor": "{in} von {weeks} Wochen im Load-Korridor",
     "shareMatches": "{count} Spiele, {minutes} Minuten",
     "privacy": "Beim Teilen gehen nur die Zahlen dieser Seite raus – du entscheidest, an wen."
+  },
+  "modeSuggestion": {
+    "start_offseason": {
+      "title": "Pause vom Team?",
+      "text": "Seit 10 Tagen und in den nächsten 10 Tagen kein Training und kein Spiel. In der Off-Season plant die App dein Programm ohne Team – mit eigenem Rahmen und den richtigen Inhalten.",
+      "cta": "Off-Season starten"
+    },
+    "end_offseason": {
+      "title": "Zurück mit dem Team?",
+      "text": "Es stehen wieder Training oder Spiele an. Im Season-Modus plant die App wieder rund um Teamtraining und Matchdays.",
+      "cta": "Season starten"
+    },
+    "later": "Nicht jetzt"
   }
 }

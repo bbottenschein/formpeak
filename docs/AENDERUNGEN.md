@@ -281,3 +281,14 @@ Umsetzung von `docs/MASSNAHMEN.md` 3.4, 2.7 und S3.
   ohne schweres Beintraining, danach höchstens RPE 7, Einheiten höchstens 70 % so lang; keine
   Erhöhung nach dem Check-in, keine Hinweise auf „mehr Reize“. Anzeige „Rückkehr-Woche · Tag 2 von 7“.
 - Migration `20261213000000_absences.sql` (Tabelle `absences`, RLS nur für die Besitzerin bzw. den Besitzer).
+
+## Season-Wechsel vorschlagen (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` 4.7 (`src/features/offseason/suggest.ts`).
+
+- **Off-Season vorschlagen**, wenn im Season-Modus 10 Tage zurück und 10 Tage voraus kein Training
+  und kein Spiel stehen (nur wer schon Fußballtermine hatte, nicht in der Vorbereitung) oder der
+  Saisonplan vorbei ist → Karte „Pause vom Team?“ mit „Off-Season starten“.
+- **Season vorschlagen**, wenn in der Off-Season wieder Fußballtermine anstehen oder laut Saisonplan
+  Vorbereitung bzw. Season läuft → „Zurück mit dem Team?“ mit „Season starten“.
+- Nie während einer Pause; „Nicht jetzt“ blendet den Vorschlag 14 Tage aus (auf dem Gerät).

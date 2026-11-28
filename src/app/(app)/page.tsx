@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { absenceOn, addDays, baselineActive, comebackDay, corridorHint, loadZone, matchdayContext, mondayOf, needsCompensation, offseasonWeek, releaseToday, weekdayOf, type AdjustReason } from "@/core/load";
+import { absenceOn, addDays, baselineActive, comebackDay, corridorHint, seasonWeek, loadZone, matchdayContext, mondayOf, needsCompensation, offseasonWeek, releaseToday, weekdayOf, type AdjustReason } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
 import { getCheckinStatus } from "@/features/checkin/queries";
 import { StatusCard } from "@/features/overview/status-card";
@@ -11,7 +11,10 @@ import { getConsistency, getReviewData, previousMonthStart } from "@/features/re
 import { ReviewCard } from "@/features/review/review-card";
 import { PainList } from "@/features/today/pain-list";
 import { LoadCorridor } from "@/features/ui/load-corridor";
-import { getSeasonWeek } from "@/features/season/queries";
+import { getSeasonPhases, getSeasonWeek } from "@/features/season/queries";
+import { ModeSuggestionCard } from "@/features/offseason/mode-suggestion-card";
+import { modeSuggestion } from "@/features/offseason/suggest";
+import { ensureFixtures } from "@/features/sessions/data";
 import { AbsenceCard } from "@/features/absence/absence-card";
 import { AbsenceSheet } from "@/features/absence/absence-sheet";
 import { getAbsences } from "@/features/absence/queries";
@@ -123,7 +126,10 @@ export default async function StartPage() {
   // Erholung (Off-Season), Entlastung oder Taper (Saisonplan): keine Hinweise auf „mehr Reize“.
   const seasonW = off ? null : await getSeasonWeek(supabase, user.id, today);
   // Pause und Rückkehr-Woche (2.7); in der Woche nach einer Pause inaktiv? → Hinweis.
-  const [absences, { count: recentCheckins }, { count: recentDone }, { count: olderCheckins }] = await Promise.all([
+  await ensureFixtures(supabase, user.id, today, addDays(today, 10));
+  const fixtureCount = (from: string, to: string) =>
+    supabase.from("sessions").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("is_fixture", true).neq("status", "cancelled").gte("date", from).lte("date", to);
+  const [absences, { count: recentCheckins }, { count: recentDone }, { count: olderCheckins }, { count: last10 }, { count: next10 }, { count: everFixtures }, phases] = await Promise.all([
     getAbsences(supabase, user.id, today, today),
     supabase.from("checkins").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("date", addDays(today, -7)),
     supabase
@@ -134,10 +140,25 @@ export default async function StartPage() {
       .gte("date", addDays(today, -7)),
     // Nur wer schon länger dabei ist, bekommt den Hinweis (nicht direkt nach dem Einstieg).
     supabase.from("checkins").select("id", { count: "exact", head: true }).eq("user_id", user.id).lt("date", addDays(today, -7)),
+    fixtureCount(addDays(today, -10), addDays(today, -1)),
+    fixtureCount(today, addDays(today, 10)),
+    supabase.from("sessions").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("is_fixture", true),
+    getSeasonPhases(supabase, user.id),
   ]);
   const absence = absences.find((a) => absenceOn([a], today)) ?? null;
   const comeback = absence ? null : comebackDay(absences, today);
   const inactive = !absence && comeback == null && (recentCheckins ?? 0) === 0 && (recentDone ?? 0) === 0 && (olderCheckins ?? 0) > 0;
+  // Season-Wechsel vorschlagen (4.7).
+  const seasonsPlanned = phases.filter((p) => p.kind === "season");
+  const suggestion = modeSuggestion({
+    offseason: Boolean(off),
+    absent: absence != null,
+    fixturesLast10: last10 ?? 0,
+    fixturesNext10: next10 ?? 0,
+    hadFixtures: (everFixtures ?? 0) > 0,
+    seasonWeek: seasonWeek(phases, today),
+    seasonEnded: seasonsPlanned.length > 0 && seasonsPlanned.every((p) => p.endsOn != null && p.endsOn < today),
+  });
   const restPhase =
     absence != null ||
     comeback != null ||
@@ -226,6 +247,8 @@ export default async function StartPage() {
       )}
 
       {absence && <AbsenceCard absence={absence} t={t} />}
+
+      {suggestion && <ModeSuggestionCard kind={suggestion} />}
 
       {inactive && (
         <div className="card flex flex-col gap-2">

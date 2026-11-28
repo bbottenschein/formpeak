@@ -26,6 +26,7 @@ Umgesetzt (28.11.2026, Schritt 9): **P4** (Saisonplan: Vorbereitung mit Taper, E
 damit auch der offene Rest von **1.3**.
 Umgesetzt (28.11.2026, Schritt 10): **3.2** (Zwischenwerte aus Gym-Log und Körpermaßen), **3.3** (Ziel-Prognose).
 Umgesetzt (28.11.2026, Schritt 11): **3.4** (Saisonbericht), **2.7** und **S3** (Pause eintragen, Rückkehr-Woche).
+Umgesetzt (28.11.2026, Schritt 12): **4.7** (Season-Wechsel vorschlagen, in beide Richtungen).
 
 ## Entschieden (Q&A 28.11.2026)
 
