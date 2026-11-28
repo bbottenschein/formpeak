@@ -10,7 +10,9 @@ dass der Nutzer an seinem Ziel arbeitet, ohne sich zu überlasten – und am Spi
 **Zielnutzer:** zuerst Benedikt (Dogfooding), danach Spieler zwischen Breiten- und Leistungssport
 (Landesliga, Bayernliga, Regionalliga), die viel investieren, aber kein Profi-Umfeld haben.
 
-**Versprechen:** Jeden Morgen wissen, was heute dran ist – und alle paar Wochen schwarz auf weiß
+**Value Proposition:** FormPeak. ist dein End-to-End-Coach neben dem Teamtraining: Die App übersetzt deine individuellen Ziele in Trainingsplan und konkrete Trainingsinhalte und steuert die Belastung in beide Richtungen – sie bremst, bevor du ins Übertraining rutschst, und setzt bewusst kluge Reize, wo mehr drin ist. So entwickelst du deine Performance mit eigenen Reizen nachhaltig weiter – und siehst alle paar Wochen schwarz auf weiß, dass es wirkt.
+
+**Versprechen im Alltag:** Jeden Morgen wissen, was heute dran ist – und alle paar Wochen schwarz auf weiß
 sehen, dass es wirkt.
 
 **Kernnutzen**

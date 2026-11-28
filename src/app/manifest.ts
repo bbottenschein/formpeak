@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "FormPeak.",
     short_name: "FormPeak.",
-    description: "In Form zum Spieltag.",
+    description: "Dein Coach neben dem Teamtraining.",
     lang: "de",
     start_url: "/",
     scope: "/",

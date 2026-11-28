@@ -94,3 +94,12 @@ Entscheidungen:
 - Ziele: Onboarding-Antworten und Referenztests mit Termin und Ergebnis speichern.
 - Score-Modul: pro Baustein Anteil und Beitrag zurückgeben.
 - Navigation auf die fünf Bereiche, Startseite = Home.
+
+## Value Proposition geschärft (28.11.2026)
+
+Nach dem Dry Run und der UX-Prüfung neu formuliert: **FormPeak. ist ein End-to-End-Coach neben dem
+Teamtraining.** Die App übersetzt individuelle Ziele in Trainingsplan und konkrete Inhalte und steuert
+die Belastung in beide Richtungen – bremsen vor Übertraining, bewusst kluge Reize setzen, wo mehr drin
+ist – für nachhaltig bessere Performance. Drei Pfeiler: Planen, Steuern, Beweisen. Kurzform und
+Tagline: „Dein Coach neben dem Teamtraining.“ Eingearbeitet in `docs/KONZEPT.md`, `SPEC.md`,
+`CLAUDE.md`, App-Tagline und Manifest.

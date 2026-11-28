@@ -10,7 +10,23 @@ trainieren zwei- bis viermal pro Woche mit dem Team, spielen am Wochenende und i
 zusätzlich Zeit in Gym, Läufe und Prävention – aber ohne Profi-Umfeld mit Athletiktrainer,
 Physio und Sportwissenschaft. Niemand hat die Gesamtbelastung im Blick.
 
-## Versprechen
+## Value Proposition
+
+**FormPeak. ist dein End-to-End-Coach neben dem Teamtraining: Die App übersetzt deine individuellen Ziele in Trainingsplan und konkrete Trainingsinhalte und steuert die Belastung in beide Richtungen – sie bremst, bevor du ins Übertraining rutschst, und setzt bewusst kluge Reize, wo mehr drin ist. So entwickelst du deine Performance mit eigenen Reizen nachhaltig weiter – und siehst alle paar Wochen schwarz auf weiß, dass es wirkt.**
+
+Kurzform: *Dein Coach neben dem Teamtraining.*
+
+Drei Pfeiler – jede Funktion dient mindestens einem davon:
+
+| Pfeiler | Frage | Was die App tut |
+| --- | --- | --- |
+| Planen | Was mache ich heute? | End-to-End: Ziel → Wochenplan → Einheit mit Übungen, Klick-Through im Training |
+| Steuern | Wie viel ist heute richtig? | Belastung in beide Richtungen: bremsen vor Überlastung, bewusst Reize setzen, wo Luft ist |
+| Beweisen | Wirkt es? | Referenztests, Bestwerte, Vorher-nachher |
+
+Was keinem Pfeiler dient, kommt hinters Info-Symbol oder fällt weg.
+
+## Versprechen im Alltag
 
 **Jeden Morgen wissen, was heute dran ist – und alle paar Wochen schwarz auf weiß sehen,
 dass es wirkt.**

@@ -22,7 +22,7 @@ const barlowCondensed = Barlow_Condensed({
 
 export const metadata: Metadata = {
   title: { default: "FormPeak.", template: "%s · FormPeak." },
-  description: "Belastungssteuerung für Amateurfußballer – in Form zum Spieltag.",
+  description: "Dein Coach neben dem Teamtraining: Ziele, Trainingsplan und Belastungssteuerung für Amateurfußballer.",
   appleWebApp: { capable: true, title: "FormPeak.", statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/favicon-64.png", apple: "/icons/apple-touch-icon.png" },
 };

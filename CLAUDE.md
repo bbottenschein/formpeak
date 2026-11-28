@@ -1,7 +1,9 @@
 # FormPeak – Projektregeln
 
 Trainings- und Belastungs-App für ambitionierte Amateurfußballer (Landesliga bis Regionalliga)
-ohne Profi-Umfeld. **Versprechen:** Jeden Morgen wissen, was heute dran ist – und alle paar Wochen
+ohne Profi-Umfeld. **Value Proposition:** End-to-End-Coach neben dem Teamtraining – von individuellen
+Zielen über Trainingsplan bis zu den Inhalten, mit Belastungssteuerung in beide Richtungen (bremsen vor
+Übertraining, bewusst kluge Reize setzen) für nachhaltig bessere Performance. **Versprechen:** Jeden Morgen wissen, was heute dran ist – und alle paar Wochen
 schwarz auf weiß sehen, dass es wirkt. Produktkonzept: `docs/KONZEPT.md`, Änderungen:
 `docs/AENDERUNGEN.md`, technische Spezifikation: `SPEC.md` – vor größeren Änderungen lesen.
 
