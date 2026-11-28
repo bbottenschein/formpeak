@@ -28,6 +28,10 @@ export const SOURCES = [
   { key: "bosquet2007", url: "https://doi.org/10.1249/mss.0b013e31806010e0" },
   { key: "mujika2000", url: "https://doi.org/10.2165/00007256-200030020-00002" },
   { key: "vanhooren2018", url: "https://doi.org/10.1007/s40279-018-0916-2" },
+  // Vergleichswerte nach Spielniveau (goals/benchmarks.ts) – Zahlen im Volltext geprüft
+  { key: "bangsbo2008", url: "https://doi.org/10.2165/00007256-200838010-00004" },
+  { key: "deliceoglu2026", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13808667/" },
+  { key: "ripley2025", url: "https://doi.org/10.1371/journal.pone.0324436" },
 ] as const;
 
 export type SourceKey = (typeof SOURCES)[number]["key"];

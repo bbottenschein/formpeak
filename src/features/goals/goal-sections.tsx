@@ -9,6 +9,7 @@ import type { GoalInput } from "./schema";
 import { TestResultForm } from "./test-result-form";
 import { lowerIsBetter, SELF_TESTS, type TestKey } from "./tests";
 import { isVideoTest } from "./video-measure";
+import { BENCHMARKS, placement } from "./benchmarks";
 
 const date = (d: string) =>
   new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
@@ -57,6 +58,7 @@ export function ProgressCard({
   const between = intermediates.filter((p) => !lastTest || p.date > lastTest).at(-1) ?? null;
   const points: Point[] = [...schedule.done.map((d) => ({ date: d.date!, value: d.value!, estimated: false })), ...intermediates];
   const fc = forecast(points, target, goal.targetDate, lowerIsBetter(testKey, goal.type), today);
+  const latestValue = values.at(-1) ?? null;
 
   return (
     <div className="card flex flex-col gap-3">
@@ -118,6 +120,8 @@ export function ProgressCard({
       ) : (
         values.length === 1 && <p className="text-sm text-muted">{t("goalView.startValue", { value: num(values[0]), unit })}</p>
       )}
+
+      {latestValue != null && <BenchmarkLine testKey={testKey} value={latestValue} lowerIsBetter={lowerIsBetter(testKey, goal.type)} unit={unit} t={t} />}
 
       {between && (
         <p className="text-sm">
@@ -181,6 +185,45 @@ export function GoalArchive({ goals, t }: { goals: ArchivedGoal[]; t: Translate 
           </details>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Vergleich mit Gruppenmitteln aus geprüften Studien (docs/MASSNAHMEN.md B4). */
+function BenchmarkLine({ testKey, value, lowerIsBetter: lower, unit, t }: { testKey: TestKey; value: number; lowerIsBetter: boolean; unit: string; t: Translate }) {
+  const p = placement(testKey, value, lower);
+  if (!p) return null;
+  const rows = BENCHMARKS[testKey]!;
+  const sources = [...new Set(rows.map((r) => r.source))];
+  const group = (g: string) => t(`benchmarks.groups.${g as "proTr"}`);
+  return (
+    <div className="flex flex-col gap-1.5 border-t border-line pt-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="eyebrow text-xs">{t("benchmarks.title")}</span>
+        <Info title={t("benchmarks.title")}>
+          <p>{t("benchmarks.info")}</p>
+          {sources.map((s) => (
+            <p key={s}>{t(`benchmarks.source.${s}`)}</p>
+          ))}
+          {(testKey === "sprint10" || testKey === "sprint20") && <p>{t("benchmarks.sprintCaveat")}</p>}
+          {testKey === "cmj" && <p>{t("benchmarks.cmjCaveat")}</p>}
+        </Info>
+      </div>
+      <ul className="flex flex-wrap gap-1.5">
+        {rows.map((r) => {
+          const reached = p.reached.includes(r);
+          return (
+            <li key={r.group} className={`rounded-md border px-2 py-0.5 text-xs tabular-nums ${reached ? "border-foreground/60 text-foreground" : "border-line text-muted"}`}>
+              {group(r.group)} {num(r.value)}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-sm">
+        {p.next
+          ? t("benchmarks.toNext", { value: num(value), gap: num(p.gap!), unit, group: group(p.next.group) })
+          : t("benchmarks.aboveAll", { value: num(value), unit })}
+      </p>
     </div>
   );
 }

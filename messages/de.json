@@ -1025,6 +1025,27 @@
         "journal": "Sports Medicine",
         "year": "2018",
         "summary": "Übersicht: Lockeres Auslaufen beschleunigt die Erholung kaum; Muskelkater und Leistung am Folgetag verbessern sich meist nicht."
+      },
+      "bangsbo2008": {
+        "title": "The Yo-Yo Intermittent Recovery Test: A Useful Tool for Evaluation of Physical Performance in Intermittent Sports",
+        "authors": "Bangsbo J, Iaia FM, Krustrup P",
+        "journal": "Sports Medicine 38(1):37–51",
+        "year": "2008",
+        "summary": "Übersicht zum Yo-Yo-Test mit Werten nach Spielniveau: internationale Spitze 2420 m, Elite 2190 m, Sub-Elite 2030 m, moderat trainierte Fußballer 1810 m (Männer, IR1)."
+      },
+      "deliceoglu2026": {
+        "title": "Multidomain Physical Performance Profiling Discriminates Amateur from Professional Soccer Players",
+        "authors": "Deliceoğlu G, Bektaş F, Akın AG, Çağın M, Kocaman H, Tortu E",
+        "journal": "Sports 14(11):521",
+        "year": "2026",
+        "summary": "201 Fußballer aus der Türkei: Amateure vs. Profis (Süper Lig bis 3. Lig) – 10 m 1,94 vs. 1,81 s, 20 m 3,25 vs. 3,03 s, Sprunghöhe (CMJ) 30,9 vs. 38,2 cm."
+      },
+      "ripley2025": {
+        "title": "Comparison of physical characteristics among English professional and semi-professional soccer players across different leagues",
+        "authors": "Ripley NJ, Fahey J, Jones P, Batsford J, Sindall P, Bramah C, Comfort P",
+        "journal": "PLoS One 20(5):e0324436",
+        "year": "2025",
+        "summary": "Sprunghöhe (CMJ, Kraftmessplatte) in der 4., 5. und 7. englischen Liga: 39, 39 und 37 cm – kaum Unterschiede zwischen Profis und Semiprofis."
       }
     }
   },
@@ -1812,5 +1833,27 @@
     "noTest": "Für diesen Test ist kein Termin geplant – das Ergebnis wird nicht gespeichert.",
     "back": "Zurück zum Ziel",
     "otherVideo": "Anderes Video"
+  },
+  "benchmarks": {
+    "title": "Vergleich",
+    "groups": {
+      "moderate": "Moderat trainiert",
+      "subElite": "Sub-Elite",
+      "moderateElite": "Elite",
+      "topElite": "Internationale Spitze",
+      "amateurTr": "Amateure",
+      "proTr": "Profis",
+      "semiProEng": "Semiprofis"
+    },
+    "toNext": "Dein Wert {value} {unit} – noch {gap} {unit} bis zum Mittel „{group}“.",
+    "aboveAll": "Dein Wert {value} {unit} – auf oder über dem Mittel aller Vergleichsgruppen.",
+    "info": "Mittelwerte von Fußballern (Männer) aus geprüften Studien – zur Einordnung, nicht als Ziel. Die Messverfahren unterscheiden sich von deinem Test, kleine Unterschiede sind deshalb nicht aussagekräftig. Hervorgehoben: Gruppen, deren Mittel du erreichst.",
+    "source": {
+      "bangsbo2008": "Yo-Yo IR1: Bangsbo, Iaia & Krustrup 2008 (Sports Medicine) – Spitze international 2420 m, Elite 2190 m, Sub-Elite 2030 m, moderat trainiert 1810 m.",
+      "deliceoglu2026": "Deliceoğlu et al. 2026 (Sports) – 101 Amateure und 100 Profis (Süper Lig bis 3. Lig) aus der Türkei: 10 m 1,94 vs. 1,81 s, 20 m 3,25 vs. 3,03 s, Sprunghöhe 30,9 vs. 38,2 cm.",
+      "ripley2025": "Ripley et al. 2025 (PLoS One) – Semiprofis der 7. englischen Liga: Sprunghöhe 37 cm (4. und 5. Liga je 39 cm)."
+    },
+    "sprintCaveat": "Die Studie misst mit Lichtschranke, Start 0,5 m vor dem ersten Tor. Deine Video-Messung startet bei der ersten Bewegung und ist deshalb meist etwas langsamer.",
+    "cmjCaveat": "Gemessen mit Flugzeit (wie dein Video) bzw. Kraftmessplatte (Semiprofis), immer mit Händen an der Hüfte."
   }
 }

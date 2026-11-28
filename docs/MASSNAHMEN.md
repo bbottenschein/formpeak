@@ -28,6 +28,7 @@ Umgesetzt (28.11.2026, Schritt 10): **3.2** (Zwischenwerte aus Gym-Log und Körp
 Umgesetzt (28.11.2026, Schritt 11): **3.4** (Saisonbericht), **2.7** und **S3** (Pause eintragen, Rückkehr-Woche).
 Umgesetzt (28.11.2026, Schritt 12): **4.7** (Season-Wechsel vorschlagen, in beide Richtungen).
 Umgesetzt (28.11.2026, Schritt 13): **B1** (Sprint und Sprung per Video messen, ohne Upload).
+Umgesetzt (28.11.2026, Schritt 14): **B4** (Vergleichswerte aus drei im Volltext geprüften Studien).
 
 ## Entschieden (Q&A 28.11.2026)
 

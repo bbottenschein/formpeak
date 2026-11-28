@@ -306,3 +306,20 @@ Umsetzung von `docs/MASSNAHMEN.md` B1 (`src/features/goals/video-measure.ts`, `/
 - Bis zu 3 Versuche, gespeichert wird der beste (Sprint kleinste Zeit, Sprung größte Höhe) als
   Ergebnis des fälligen Tests. Warnung bei unplausiblen Werten.
 - **Das Video verlässt das Gerät nicht** – nur das Ergebnis wird gespeichert.
+
+## Vergleichswerte nach Spielniveau (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` B4 (`src/features/goals/benchmarks.ts`).
+
+- Unter jeder Testkarte mit Vergleichsdaten: Gruppenmittel als Leiste und „noch … bis zum Mittel
+  ‚Profis‘“. Erreichte Gruppen sind hervorgehoben. Nur Männer-Daten, nur geprüfte Quellen
+  (Zahlen im Volltext kontrolliert, auf der Quellen-Seite verlinkt):
+  - Yo-Yo IR1: Bangsbo, Iaia & Krustrup 2008 – internationale Spitze 2420 m, Elite 2190 m,
+    Sub-Elite 2030 m, moderat trainiert 1810 m.
+  - 10-/20-m-Sprint, Sprunghöhe: Deliceoğlu et al. 2026 – Amateure vs. Profis (Türkei):
+    1,94/1,81 s, 3,25/3,03 s, 30,9/38,2 cm.
+  - Sprunghöhe Semiprofis: Ripley et al. 2025 – 7. englische Liga 37 cm.
+- Im Info: Mittelwerte zur Einordnung, keine Ziele; andere Messverfahren (Lichtschranke mit 0,5 m
+  Anlauf bzw. Kraftmessplatte). Für Kraft-, Körper-, Prävention- und 3-km-Tests gibt es bewusst
+  keine Vergleichswerte, solange keine passende geprüfte Studie vorliegt. Die Haugen-Daten zur
+  norwegischen Liga (2013) waren nicht im Volltext zugänglich und sind deshalb nicht enthalten.
