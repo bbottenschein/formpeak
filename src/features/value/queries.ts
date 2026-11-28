@@ -7,6 +7,8 @@ import { loadStart } from "@/features/today/metrics";
 import type { createClient } from "@/lib/supabase/server";
 import { valueBalance, type ValueBalance } from "./kpis";
 import type { RatedMatch } from "./patterns";
+import { matchStats, reportPeriod, strengthGains, type MatchStats, type ReportPeriod, type ReportSet, type StrengthGain } from "./report";
+import { getSeasonPhases } from "@/features/season/queries";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -122,4 +124,49 @@ export async function getRatedMatches(supabase: Supabase, userId: string, today:
       inCorridor: zone == null ? null : zone === "in",
     };
   });
+}
+
+export interface SeasonReport {
+  period: ReportPeriod;
+  balance: ValueBalance;
+  gains: StrengthGain[];
+  matches: MatchStats;
+}
+
+/** Saisonbericht (docs/MASSNAHMEN.md 3.4) für die Saison bzw. den Zielzeitraum. */
+export async function getSeasonReport(supabase: Supabase, userId: string, today: IsoDate): Promise<SeasonReport> {
+  const [phases, { data: goal }] = await Promise.all([
+    getSeasonPhases(supabase, userId),
+    supabase.from("goals").select("starts_on").eq("user_id", userId).eq("active", true).maybeSingle(),
+  ]);
+  const period = reportPeriod(phases, goal?.starts_on ?? null, today);
+  const [{ data: gym }, { data: matches }] = await Promise.all([
+    supabase
+      .from("session_exercises")
+      .select("exercises(name), sessions!inner(date, status), exercise_sets(weight_kg, reps, set_type)")
+      .eq("user_id", userId)
+      .eq("sessions.status", "done")
+      .gte("sessions.date", period.from)
+      .lte("sessions.date", period.to)
+      .limit(2000),
+    supabase.from("sessions").select("status, match_minutes, match_rating").eq("user_id", userId).eq("type", "match").gte("date", period.from).lte("date", period.to),
+  ]);
+  const sets: ReportSet[] = [];
+  for (const row of (gym ?? []) as unknown as {
+    exercises: { name: string } | null;
+    sessions: { date: string };
+    exercise_sets: { weight_kg: number | string; reps: number; set_type: string }[];
+  }[]) {
+    for (const s of row.exercise_sets ?? []) {
+      if (s.set_type === "working") sets.push({ date: row.sessions.date, exerciseName: row.exercises?.name ?? "", weightKg: Number(s.weight_kg), reps: s.reps });
+    }
+  }
+  const gains = strengthGains(sets, period.from, period.to);
+  const balance = await getBalance(supabase, userId, period.from, addDays(period.to, 1), today, gains.length);
+  return {
+    period,
+    balance,
+    gains,
+    matches: matchStats((matches ?? []).map((m) => ({ status: m.status, minutes: m.match_minutes, rating: m.match_rating }))),
+  };
 }

@@ -25,6 +25,7 @@ Umgesetzt (28.11.2026, Schritt 8): **4.6** (Onboarding mit Startwert gegen den K
 Umgesetzt (28.11.2026, Schritt 9): **P4** (Saisonplan: Vorbereitung mit Taper, Entlastungswoche jede 4. Season-Woche) –
 damit auch der offene Rest von **1.3**.
 Umgesetzt (28.11.2026, Schritt 10): **3.2** (Zwischenwerte aus Gym-Log und Körpermaßen), **3.3** (Ziel-Prognose).
+Umgesetzt (28.11.2026, Schritt 11): **3.4** (Saisonbericht), **2.7** und **S3** (Pause eintragen, Rückkehr-Woche).
 
 ## Entschieden (Q&A 28.11.2026)
 

@@ -77,6 +77,17 @@ export const LOAD_CONFIG = {
     compensationMaxMinutes: 30,
     compensationMaxRpe: 8,
   },
+  /** Rückkehr nach Pause, Krankheit oder Verletzung (docs/MASSNAHMEN.md 2.7, S3). */
+  comeback: {
+    /** So viele Tage nach dem Ende der Pause gilt die Rückkehr-Woche. */
+    days: 7,
+    /** Erste Tage: höchstens RPE 6, kein schweres Beintraining; danach höchstens RPE 7. */
+    earlyDays: 3,
+    earlyMaxRpe: 6,
+    lateMaxRpe: 7,
+    /** Dauer der Einheiten höchstens 70 % des üblichen Rahmens. */
+    minutesFactor: 0.7,
+  },
   /** Saisonplanung (docs/MASSNAHMEN.md P4): Vorbereitung → Season mit Entlastung → Pause. */
   season: {
     /** In der Season jede n-te Woche Entlastung (Zusatzeinheiten −30 %, Intensität bleibt). */

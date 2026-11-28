@@ -36,7 +36,7 @@ export function TabBar({ coach }: { coach: boolean }) {
     );
   };
   return (
-    <nav className="sticky bottom-0 z-10 border-t border-line bg-background pb-[env(safe-area-inset-bottom)]">
+    <nav className="sticky bottom-0 z-10 border-t print:hidden border-line bg-background pb-[env(safe-area-inset-bottom)]">
       <ul className={`mx-auto grid max-w-lg items-center ${coach ? "grid-cols-5" : "grid-cols-4"}`}>
         {link(TODAY)}
         {link(GOAL)}

@@ -45,6 +45,14 @@ export async function runReminders(now: Date = new Date()) {
         .gte("created_at", startOfLocalDay(date, p.timezone).toISOString()),
     ]);
     const sessions = (recent ?? []).filter((x) => x.date === date);
+    // Während einer Pause (krank, verletzt, weg) keine Erinnerungen.
+    const { count: absent } = await admin
+      .from("absences")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", p.id)
+      .lte("starts_on", date)
+      .or(`ends_on.is.null,ends_on.gte.${date}`);
+    if (absent) continue;
     let sentToday = sentCount ?? 0;
     const kinds = new Set((checkins ?? []).map((c) => c.kind));
     const due = dueReminders(

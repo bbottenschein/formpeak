@@ -1,4 +1,5 @@
 import "server-only";
+import { getAbsences } from "@/features/absence/queries";
 import {
   addDays,
   adjustToday,
@@ -12,6 +13,7 @@ import {
   type Session,
   type DailyMetrics,
   type TodayUnit,
+  comebackDay,
 } from "@/core/load";
 import type { GoalData } from "@/features/goals/queries";
 import { getOffseason } from "@/features/offseason/queries";
@@ -65,6 +67,7 @@ export async function adjustTodayPlan(input: {
     timeBudgetMin: frame.timeBudgetMin,
     todayLight: metrics.light,
     offseason: off ? offseasonWeek(off.phase, today) : undefined,
+    absences: await getAbsences(supabase, userId, today, today),
   }).find((a) => a.date === today)!;
 
   const { data: exRows } = await supabase
@@ -110,9 +113,11 @@ export async function adjustTodayPlan(input: {
       readiness: metrics.readiness,
       hasPain: painSpots.length > 0,
       // Keine Erhöhung in Erholungs-, Entlastungs- oder Taper-Wochen.
-      restPhase: off
-        ? offseasonWeek(off.phase, today).block === "recover" || offseasonWeek(off.phase, today).deload
-        : await getSeasonWeek(supabase, userId, today).then((w) => Boolean(w?.deload || w?.taper)),
+      restPhase:
+        comebackDay(await getAbsences(supabase, userId, today, today), today) != null ||
+        (off
+          ? offseasonWeek(off.phase, today).block === "recover" || offseasonWeek(off.phase, today).deload
+          : await getSeasonWeek(supabase, userId, today).then((w) => Boolean(w?.deload || w?.taper))),
       projectedAcwr: projectedAcwr(core, sunday, today, first),
       projectedWith: (extra) => projectedAcwr([...core, extraSession(extra)], sunday, today, first),
     });

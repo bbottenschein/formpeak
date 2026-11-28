@@ -262,3 +262,22 @@ Umsetzung von `docs/MASSNAHMEN.md` 3.2 und 3.3 (`src/features/goals/forecast.ts`
   „Auf Kurs: Prognose … bis …“ oder „Bei aktuellem Tempo … – Ziel …“; ohne Zieldatum das Tempo pro
   Woche; erst ab zwei Werten mit mindestens 2 Wochen Abstand; „vorläufig“, wenn das Zieldatum mehr
   als doppelt so weit entfernt ist wie der beobachtete Zeitraum. Gerundet auf die Messgenauigkeit.
+
+## Saisonbericht, Pause und Rückkehr-Woche (28.11.2026)
+
+Umsetzung von `docs/MASSNAHMEN.md` 3.4, 2.7 und S3.
+
+- **Saisonbericht** (`/report`, über Ziel → Progress): Zeitraum = laufende bzw. letzte Saison ab
+  Vorbereitung, sonst seit Zielbeginn, sonst letztes halbes Jahr. Hauptkennzahl, Beweisen
+  (Referenztests, Kraftzuwachs: bestes 1RM der ersten gegen die letzten 3 Wochen), Steuern (Korridor,
+  Sprint-Dosis, gebremst/mehr Reiz, Schmerztage), Fußball (Spiele, Minuten, Spielnote), Planen.
+  „Teilen“ (Web Share bzw. Zwischenablage, nur die Zahlen) und „Als PDF“ (Drucken, helle Druckansicht).
+- **Pause eintragen** (Kalender bzw. Hinweis auf dem Start nach einer Woche ohne Check-in und
+  Training): krank, verletzt oder weg, ab wann, optional bis wann – mit Faustregel bei Krankheit und
+  Hinweis auf ärztliche Abklärung bei Verletzung. Offene Termine und Vorschläge in der Pause werden
+  abgesagt (zählen nicht als Load), während der Pause kein Plan und keine Pushes. „Ich bin zurück“
+  beendet die Pause gestern.
+- **Rückkehr-Woche** (`src/core/load/absence.ts`): 7 Tage nach der Pause; erste 3 Tage höchstens RPE 6
+  ohne schweres Beintraining, danach höchstens RPE 7, Einheiten höchstens 70 % so lang; keine
+  Erhöhung nach dem Check-in, keine Hinweise auf „mehr Reize“. Anzeige „Rückkehr-Woche · Tag 2 von 7“.
+- Migration `20261213000000_absences.sql` (Tabelle `absences`, RLS nur für die Besitzerin bzw. den Besitzer).

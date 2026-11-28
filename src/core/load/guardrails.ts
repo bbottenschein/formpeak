@@ -3,6 +3,7 @@ import { addDays, dateRange, weekdayOf, type IsoDate } from "./dates";
 import { matchdayContext } from "./matchday";
 import type { OffseasonWeek } from "./offseason";
 import { seasonLoadFactor, type SeasonWeek } from "./season";
+import { absenceOn, comebackDay, comebackLimits, type Absence } from "./absence";
 import { plannedLoad } from "./session-load";
 import { weeklyLoad } from "./weekly-load";
 import type { Session, TrafficLight } from "./types";
@@ -28,7 +29,9 @@ export type AllowanceReason =
   | "not_available"
   | "lower_body_blocked"
   | "intense_blocked"
-  | "offseason_recover";
+  | "offseason_recover"
+  | "absence"
+  | "return_week";
 
 export interface DayAllowance {
   date: IsoDate;
@@ -54,6 +57,8 @@ export interface AllowanceInput {
   todayLight?: TrafficLight;
   /** Off-Season: Abschnitt der geplanten Woche (Erholen begrenzt die Intensität). */
   offseason?: OffseasonWeek;
+  /** Pausen (krank, verletzt, weg): währenddessen nichts, danach Rückkehr-Woche. */
+  absences?: Absence[];
 }
 
 const NONE: Pick<DayAllowance, "main" | "kinds" | "maxMinutes" | "maxRpe" | "lowerBody"> = {
@@ -72,8 +77,26 @@ export function needsCompensation(matchMinutes: number | null | undefined, confi
   return matchMinutes != null && matchMinutes < config.steer.compensationBelowMinutes;
 }
 
-/** Erlaubter Rahmen pro Tag der Woche (Mo–So). */
+/** Erlaubter Rahmen pro Tag der Woche (Mo–So), inklusive Pause und Rückkehr-Woche. */
 export function dayAllowances(input: AllowanceInput, config: LoadConfig = LOAD_CONFIG): DayAllowance[] {
+  const absences = input.absences ?? [];
+  return baseAllowances(input, config).map((a): DayAllowance => {
+    if (a.reasons.includes("past")) return a;
+    if (absenceOn(absences, a.date)) return { date: a.date, ...NONE, reasons: ["absence"] };
+    const day = comebackDay(absences, a.date, config);
+    if (day == null || a.kinds.length === 0) return a;
+    const limits = comebackLimits(day, config);
+    return {
+      ...a,
+      maxRpe: Math.min(a.maxRpe, limits.maxRpe),
+      maxMinutes: Math.round(a.maxMinutes * limits.minutesFactor),
+      lowerBody: a.lowerBody && limits.lowerBody,
+      reasons: [...a.reasons, "return_week"],
+    };
+  });
+}
+
+function baseAllowances(input: AllowanceInput, config: LoadConfig): DayAllowance[] {
   const g = config.guardrails;
   const p = config.planning;
   const active = input.sessions.filter((s) => s.status !== "cancelled");

@@ -789,7 +789,7 @@
       "raise": "Heute geht mehr: Deine Einheit ist etwas fordernder."
     },
     "adjustedCta": "Zum Plan",
-    "streak": "{days} Tage Check-in-Serie",
+    "streak": "Check-in-Serie: {days}",
     "rate": "{value} % erledigt (4 Wo.)",
     "consistencyTitle": "Dranbleiben",
     "consistencyInfo": "Check-in-Serie: Tage in Folge mit Morgen-Check-in. Erledigt: Anteil der vorgeschlagenen Einheiten der letzten 4 Wochen, die du gemacht hast – ohne die, die die App nach deinem Check-in gestrichen hat.",
@@ -1704,5 +1704,64 @@
       "gym": "Zwischenwerte: geschätztes 5er-Maximum aus deinem besten Satz je Einheit (Epley-Formel).",
       "body": "Zwischenwerte: Wochenschnitt deiner Messungen."
     }
+  },
+  "absence": {
+    "title": "Pause eintragen",
+    "open": "Pause eintragen",
+    "reason": {
+      "sick": "Krank",
+      "injured": "Verletzt",
+      "away": "Weg"
+    },
+    "hint": {
+      "sick": "Faustregel: Beschwerden nur über dem Hals (Schnupfen) – höchstens locker bewegen. Fieber, Gliederschmerzen oder Husten – kein Training, bis du 24 Stunden fieberfrei bist. Im Zweifel ärztlich abklären lassen.",
+      "injured": "Trainiere nichts, was weh tut. Lass die Verletzung ärztlich oder physiotherapeutisch abklären und hol dir dort die Freigabe, bevor du wieder voll einsteigst.",
+      "away": "Urlaub, Arbeit, Prüfungen – Termine in dieser Zeit zählen nicht, danach steigst du behutsam wieder ein."
+    },
+    "from": "Ab",
+    "until": "Bis (optional)",
+    "save": "Pause speichern",
+    "saving": "Wird gespeichert …",
+    "errorInvalid": "Bitte Grund und gültige Daten angeben.",
+    "errorSave": "Konnte nicht gespeichert werden.",
+    "activeTitle": "Pause",
+    "active": {
+      "sick": "Gute Besserung",
+      "injured": "Erst mal heilen",
+      "away": "Gute Zeit"
+    },
+    "since": "seit {from} · kein Plan, keine Termine",
+    "range": "{from} bis {until} · kein Plan, keine Termine",
+    "back": "Ich bin zurück",
+    "comebackInfo": "Wenn du zurück bist, startet eine Rückkehr-Woche: 7 Tage mit kürzeren, leichteren Einheiten (erste 3 Tage höchstens Anstrengung 6, ohne schweres Beintraining), danach geht es normal weiter.",
+    "comeback": "Rückkehr-Woche · Tag {day} von 7",
+    "inactiveTitle": "Länger raus gewesen?",
+    "inactiveText": "Seit einer Woche kein Check-in und kein Training. Trag die Pause ein – dann zählen verpasste Termine nicht und du steigst behutsam wieder ein."
+  },
+  "report": {
+    "cta": "Saisonbericht",
+    "kind": {
+      "season": "Saisonbericht",
+      "goal": "Bericht seit Zielbeginn",
+      "half_year": "Bericht · letzte 6 Monate"
+    },
+    "noProof": "Noch keine zwei Testwerte und keine Kraftwerte am Anfang und Ende des Zeitraums.",
+    "corridor": "Wochen im Load-Korridor",
+    "sprintWeeks": "Wochen mit Sprint-Dosis",
+    "brakesRaises": "Gebremst / mehr Reiz",
+    "painDays": "Tage mit Schmerzeintrag",
+    "football": "Fußball",
+    "matches": "Spiele",
+    "minutes": "Spielminuten",
+    "rating": "Spielnote im Schnitt",
+    "done": "Einheiten aus dem Plan erledigt",
+    "completion": "Plan umgesetzt",
+    "checkins": "Check-ins",
+    "share": "Teilen",
+    "copied": "Kopiert",
+    "pdf": "Als PDF",
+    "shareCorridor": "{in} von {weeks} Wochen im Load-Korridor",
+    "shareMatches": "{count} Spiele, {minutes} Minuten",
+    "privacy": "Beim Teilen gehen nur die Zahlen dieser Seite raus – du entscheidest, an wen."
   }
 }

@@ -121,6 +121,10 @@ export default async function GoalsPage() {
           <span className="font-display text-lg font-semibold uppercase tracking-wide">{t("balance.cta")}</span>
           <span aria-hidden className="text-muted">→</span>
         </Link>
+        <Link href="/report" className="card flex items-center justify-between gap-3">
+          <span className="font-display text-lg font-semibold uppercase tracking-wide">{t("report.cta")}</span>
+          <span aria-hidden className="text-muted">→</span>
+        </Link>
       </div>
 
       <GoalArchive goals={archive} t={t} />

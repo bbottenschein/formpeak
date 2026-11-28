@@ -1,4 +1,5 @@
 import "server-only";
+import { getAbsences } from "@/features/absence/queries";
 import {
   addDays,
   dayAllowances,
@@ -256,6 +257,7 @@ export async function planWeek(input: PlanWeekInput): Promise<boolean> {
       timeBudgetMin: frame.timeBudgetMin,
       todayLight: today >= weekStart && today <= sunday ? light : undefined,
       offseason: offWeek,
+      absences: await getAbsences(supabase, userId, weekStart, sunday),
     });
     const ctx: PlanCheckContext = { allowances, sessions, maxMainUnits: frame.extraSessionsPerWeek, today, offseason: offWeek, season: seasonW };
     const { existing, reference } = weekLoads([], ctx);

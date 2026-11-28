@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 const TABLES = [
   "consents",
   "season_phases",
+  "absences",
   "fixture_series",
   "sessions",
   "checkins",

@@ -29,6 +29,19 @@
   --light-grey: #6f6a63;
 }
 
+/* Drucken / PDF (Saisonbericht): hell, damit Text auf weißem Papier lesbar bleibt. */
+@media print {
+  :root {
+    color-scheme: light;
+    --background: #ffffff;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --line: #d9d4cb;
+    --foreground: #1b1a18;
+    --muted: #5f5a52;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);

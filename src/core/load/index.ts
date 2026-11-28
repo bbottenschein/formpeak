@@ -20,3 +20,4 @@ export * from "./sprint-dose";
 export * from "./release";
 export * from "./baseline";
 export * from "./season";
+export * from "./absence";

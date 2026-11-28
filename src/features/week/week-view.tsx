@@ -3,6 +3,7 @@ import { addDays, corridorHint, weekdayOf, type WeekHint } from "@/core/load";
 import { SessionCard } from "@/features/sessions/session-card";
 import { Info } from "@/features/ui/info";
 import { LoadCorridor } from "@/features/ui/load-corridor";
+import { AbsenceSheet } from "@/features/absence/absence-sheet";
 import type { Translate } from "@/lib/i18n/translate";
 import type { WeekData } from "./queries";
 import { WeekBoard, type BoardDay } from "./week-board";
@@ -128,6 +129,7 @@ export function WeekView({ week, today, t }: { week: WeekData; today: string; t:
           <Link href="/calendar" className="text-muted underline underline-offset-4">
             {t("week.manageCalendar")}
           </Link>
+          <AbsenceSheet today={today} label={t("absence.open")} />
           <Info title={t("week.legendTitle")} className="ml-auto">
             <p>{t("week.legend")}</p>
           </Info>

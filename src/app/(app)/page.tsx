@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { addDays, baselineActive, corridorHint, loadZone, matchdayContext, mondayOf, needsCompensation, offseasonWeek, releaseToday, weekdayOf, type AdjustReason } from "@/core/load";
+import { absenceOn, addDays, baselineActive, comebackDay, corridorHint, loadZone, matchdayContext, mondayOf, needsCompensation, offseasonWeek, releaseToday, weekdayOf, type AdjustReason } from "@/core/load";
 import { getCurrentUser } from "@/features/auth/session";
 import { getCheckinStatus } from "@/features/checkin/queries";
 import { StatusCard } from "@/features/overview/status-card";
@@ -12,6 +12,9 @@ import { ReviewCard } from "@/features/review/review-card";
 import { PainList } from "@/features/today/pain-list";
 import { LoadCorridor } from "@/features/ui/load-corridor";
 import { getSeasonWeek } from "@/features/season/queries";
+import { AbsenceCard } from "@/features/absence/absence-card";
+import { AbsenceSheet } from "@/features/absence/absence-sheet";
+import { getAbsences } from "@/features/absence/queries";
 import { getGoal, getGoalWithTests } from "@/features/goals/queries";
 import { testSchedule } from "@/features/goals/progress";
 import { getOffseason } from "@/features/offseason/queries";
@@ -119,9 +122,26 @@ export default async function StartPage() {
   const md = matchdayContext(today, matchDates);
   // Erholung (Off-Season), Entlastung oder Taper (Saisonplan): keine Hinweise auf „mehr Reize“.
   const seasonW = off ? null : await getSeasonWeek(supabase, user.id, today);
-  const restPhase = off
-    ? offseasonWeek(off.phase, today).block === "recover" || offseasonWeek(off.phase, today).deload
-    : Boolean(seasonW?.deload || seasonW?.taper);
+  // Pause und Rückkehr-Woche (2.7); in der Woche nach einer Pause inaktiv? → Hinweis.
+  const [absences, { count: recentCheckins }, { count: recentDone }, { count: olderCheckins }] = await Promise.all([
+    getAbsences(supabase, user.id, today, today),
+    supabase.from("checkins").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("date", addDays(today, -7)),
+    supabase
+      .from("sessions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("status", "done")
+      .gte("date", addDays(today, -7)),
+    // Nur wer schon länger dabei ist, bekommt den Hinweis (nicht direkt nach dem Einstieg).
+    supabase.from("checkins").select("id", { count: "exact", head: true }).eq("user_id", user.id).lt("date", addDays(today, -7)),
+  ]);
+  const absence = absences.find((a) => absenceOn([a], today)) ?? null;
+  const comeback = absence ? null : comebackDay(absences, today);
+  const inactive = !absence && comeback == null && (recentCheckins ?? 0) === 0 && (recentDone ?? 0) === 0 && (olderCheckins ?? 0) > 0;
+  const restPhase =
+    absence != null ||
+    comeback != null ||
+    (off ? offseasonWeek(off.phase, today).block === "recover" || offseasonWeek(off.phase, today).deload : Boolean(seasonW?.deload || seasonW?.taper));
   const routine = suggestRoutine({
     goalType: goal?.type ?? null,
     light: metrics.light,
@@ -185,7 +205,7 @@ export default async function StartPage() {
         <BriefingCard week={briefingWeek} plan={briefingPlan} review={weekReview} reviewText={cachedText("week", reviewWeek)} today={today} t={t} />
       )}
 
-      {todaySessions.length > 0 && (
+      {todaySessions.length > 0 && !absence && (
         <div className="flex flex-col gap-2">
           <h2 className="eyebrow">{t("today2.schedule")}</h2>
           {todaySessions
@@ -205,7 +225,26 @@ export default async function StartPage() {
         </div>
       )}
 
-      {planned && (
+      {absence && <AbsenceCard absence={absence} t={t} />}
+
+      {inactive && (
+        <div className="card flex flex-col gap-2">
+          <span className="eyebrow text-xs">{t("absence.inactiveTitle")}</span>
+          <p className="text-sm">{t("absence.inactiveText")}</p>
+          <AbsenceSheet today={today} label={t("absence.open")} variant="button" />
+        </div>
+      )}
+
+      {comeback != null && (
+        <div className="flex items-center gap-1.5 text-sm">
+          <span className="font-display font-semibold uppercase tracking-wide">{t("absence.comeback", { day: comeback })}</span>
+          <Info title={t("absence.comeback", { day: comeback })}>
+            <p>{t("absence.comebackInfo")}</p>
+          </Info>
+        </div>
+      )}
+
+      {planned && !absence && (
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
             <h2 className="eyebrow">{t("plan.today")}</h2>

@@ -1,4 +1,5 @@
 import "server-only";
+import { getAbsences } from "@/features/absence/queries";
 import { addDays, dayAllowances, mondayOf, offseasonWeek, type PlanCheckContext, type PlanUnit, type TrafficLight } from "@/core/load";
 import type { GoalData } from "@/features/goals/queries";
 import { getOffseason } from "@/features/offseason/queries";
@@ -40,6 +41,7 @@ export async function loadWeekContext(
     timeBudgetMin: frame.timeBudgetMin,
     todayLight: today >= monday && today <= addDays(monday, 6) ? todayLight : undefined,
     offseason: offWeek,
+    absences: await getAbsences(supabase, userId, monday, addDays(monday, 6)),
   });
   const ctx: PlanCheckContext = { allowances, sessions, maxMainUnits: frame.extraSessionsPerWeek, today, offseason: offWeek };
 
