@@ -1,6 +1,6 @@
 -- FormPeak – Ziel-Assistent: gewählter Selbsttest und KI-Zusammenfassung des Ziels.
 
-alter table public.goals
+alter table formpeak.goals
   add column test_key text check (
     test_key in ('yoyo_ir1', 'cooper12', 'sprint30', 'cmj', 'single_leg_hop', 'y_balance')
   ),

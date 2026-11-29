@@ -16,7 +16,7 @@ if (!/127\.0\.0\.1|localhost/.test(URL)) {
   console.error("Abbruch: Demo-Daten nur in die lokale Datenbank.");
   process.exit(1);
 }
-const db = createClient(URL, KEY, { auth: { persistSession: false } });
+const db = createClient(URL, KEY, { db: { schema: "formpeak" }, auth: { persistSession: false } });
 const today = process.argv[2] ?? new Date().toISOString().slice(0, 10);
 const day = (n) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const dow = (d) => new Date(`${d}T00:00:00Z`).getUTCDay();
@@ -35,7 +35,7 @@ const must = ({ error, data }) => {
   const fresh = all.users.find((u) => u.email === "neu@test.local");
   if (fresh) await db.auth.admin.deleteUser(fresh.id);
   const { user: n } = must(
-    await db.auth.admin.createUser({ email: "neu@test.local", password: "demo-pass-1", email_confirm: true, user_metadata: { name: "Lena" } }),
+    await db.auth.admin.createUser({ email: "neu@test.local", password: "demo-pass-1", email_confirm: true, user_metadata: { name: "Lena" }, app_metadata: { apps: ["formpeak"] } }),
   );
   must(await db.from("consents").insert({ user_id: n.id, kind: "health_data", version: process.env.CONSENT_VERSION ?? "2026-11-26" }));
 }
@@ -45,7 +45,7 @@ const { data: list } = await db.auth.admin.listUsers();
 const old = list.users.find((u) => u.email === EMAIL);
 if (old) await db.auth.admin.deleteUser(old.id);
 const { user } = must(
-  await db.auth.admin.createUser({ email: EMAIL, password: "demo-pass-1", email_confirm: true, user_metadata: { name: "Jonas" } }),
+  await db.auth.admin.createUser({ email: EMAIL, password: "demo-pass-1", email_confirm: true, user_metadata: { name: "Jonas" }, app_metadata: { apps: ["formpeak"] } }),
 );
 const uid = user.id;
 

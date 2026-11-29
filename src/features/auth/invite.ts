@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { withFormPeak } from "./apps";
 import { CONSENT_VERSION, invitationStatus, validateInviteForm } from "./invite-logic";
 import { findInvitation } from "./invite-queries";
 
@@ -43,6 +44,8 @@ export async function redeemInvite(
     password: form.password,
     email_confirm: true,
     user_metadata: { name: form.name },
+    // Gemeinsames Supabase-Projekt mit NinAI: Nur so bekommt das Konto ein FormPeak-Profil.
+    app_metadata: withFormPeak(null),
   });
   if (createError || !created.user) {
     const exists = createError?.code === "email_exists" || createError?.status === 422;
