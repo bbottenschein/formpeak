@@ -20,6 +20,9 @@ Anfang an mehrnutzerfähig. Mit NinAI hat dieses Projekt nichts zu tun.
   lesen – die Version kann von deinem Trainingswissen abweichen.
 - Supabase (EU-Region): Postgres mit Row Level Security, Auth (E-Mail + Passwort, Magic Link,
   Registrierung nur per Einladung).
+  **Gemeinsames Projekt mit NinAI** (README › Gemeinsames Supabase-Projekt): Alle Tabellen und
+  Funktionen im Schema `formpeak` (in SQL immer `formpeak.` statt `public.`), Konten über
+  `app_metadata.apps` getrennt, Migrationen live nur mit `scripts/db-push.mjs`.
 - Claude API ab Phase 2, nur serverseitig.
 - Geplante Jobs (Erinnerungen, Neuberechnung): Supabase `pg_cron` + `pg_net` ruft geschützte
   Routen unter `/api/jobs/*` auf (`Authorization: Bearer $JOBS_SECRET`). Jobs laufen stündlich,
@@ -95,7 +98,8 @@ offen benennen.
   sieht keine Gesundheitsdaten anderer Nutzer. KI-Anfragen enthalten keine Namen.
 - API-Schlüssel nur serverseitig. Im Browser nur `NEXT_PUBLIC_SUPABASE_URL` und
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Der Secret Key nur in Jobs und Skripten.
-- Rollen stehen in `profiles.role` und werden nur über `app_metadata` gesetzt, nie aus dem Client.
+- Rollen stehen in `profiles.role` und werden nur über `app_metadata.formpeak_role` gesetzt, nie aus dem Client.
+  Neue Konten brauchen `app_metadata.apps` mit `"formpeak"` (`withFormPeak` in `src/features/auth/apps.ts`).
 - Schmerz: nie zum Weitertrainieren raten; bei Rot-Regeln immer der Hinweis auf Ärztin oder Physio.
 - UI-Texte auf Deutsch, aber immer über i18n (keine hartcodierten Strings in Komponenten).
   Code, Tabellen und Spalten auf Englisch. Mobile first, Check-ins unter 30 Sekunden.

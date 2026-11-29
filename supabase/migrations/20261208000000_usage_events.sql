@@ -2,9 +2,9 @@
 -- Nutzungsereignisse, die sich nicht aus den übrigen Tabellen ableiten lassen (App-Start,
 -- Trainingsstart/-ende, Dauer des Check-ins, Öffnen der Bilanz). Keine Gesundheitswerte.
 
-create table public.usage_events (
+create table formpeak.usage_events (
   id bigint generated always as identity primary key,
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   kind text not null check (
     kind in ('app_open', 'checkin_done', 'training_start', 'training_finish', 'balance_open')
   ),
@@ -14,19 +14,19 @@ create table public.usage_events (
   value integer check (value between 0 and 86400),
   at timestamptz not null default now()
 );
-create index usage_events_user_at_idx on public.usage_events (user_id, at);
+create index usage_events_user_at_idx on formpeak.usage_events (user_id, at);
 
-alter table public.usage_events enable row level security;
-create policy usage_events_insert_own on public.usage_events for insert to authenticated
+alter table formpeak.usage_events enable row level security;
+create policy usage_events_insert_own on formpeak.usage_events for insert to authenticated
   with check (user_id = (select auth.uid()));
-create policy usage_events_select_own on public.usage_events for select to authenticated
+create policy usage_events_select_own on formpeak.usage_events for select to authenticated
   using (user_id = (select auth.uid()));
-grant select, insert on public.usage_events to authenticated;
-grant all on public.usage_events to service_role;
+grant select, insert on formpeak.usage_events to authenticated;
+grant all on formpeak.usage_events to service_role;
 
 -- Admin-Übersicht: nur Summen pro Woche (Europe/Berlin), keine Werte einzelner Nutzer und keine
 -- Gesundheitsdaten. Ohne Admin-Rolle liefert die Funktion nichts.
-create function public.admin_usage_summary(p_weeks integer default 8)
+create function formpeak.admin_usage_summary(p_weeks integer default 8)
 returns table (
   week_start date,
   active_users integer,
@@ -50,26 +50,26 @@ as $$
   ),
   ev as (
     select date_trunc('week', (e.at at time zone 'Europe/Berlin'))::date as week_start, e.user_id, e.kind, e.value
-    from public.usage_events e
+    from formpeak.usage_events e
   ),
   ci as (
     select date_trunc('week', c.date)::date as week_start, c.user_id
-    from public.checkins c
+    from formpeak.checkins c
     where c.kind = 'morning'
   ),
   -- Zeit vom App-Start bis zum Trainingsstart (letzter App-Start bis 6 h davor).
   st as (
     select date_trunc('week', (s.at at time zone 'Europe/Berlin'))::date as week_start,
       extract(epoch from s.at - (
-        select max(o.at) from public.usage_events o
+        select max(o.at) from formpeak.usage_events o
         where o.user_id = s.user_id and o.kind = 'app_open' and o.at <= s.at and o.at > s.at - interval '6 hours'
       )) / 60 as minutes
-    from public.usage_events s
+    from formpeak.usage_events s
     where s.kind = 'training_start'
   ),
   fx as (
     select date_trunc('week', s.date)::date as week_start, (s.status = 'done' and s.rpe is not null) as has_feedback
-    from public.sessions s
+    from formpeak.sessions s
     where s.is_fixture and s.status <> 'cancelled' and s.date < (now() at time zone 'Europe/Berlin')::date
   )
   select
@@ -89,8 +89,8 @@ as $$
     (select count(*)::int from fx where fx.week_start = w.week_start and fx.has_feedback),
     (select count(*)::int from fx where fx.week_start = w.week_start)
   from weeks w
-  where (select public.is_admin())
+  where (select formpeak.is_admin())
   order by w.week_start desc;
 $$;
-revoke all on function public.admin_usage_summary(integer) from public, anon;
-grant execute on function public.admin_usage_summary(integer) to authenticated;
+revoke all on function formpeak.admin_usage_summary(integer) from public, anon;
+grant execute on function formpeak.admin_usage_summary(integer) to authenticated;

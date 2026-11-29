@@ -2,9 +2,9 @@
 -- Eine Pause ist eine Saisonphase vom Typ 'break'. Ende offen (null), solange der Start der
 -- Vorbereitung nicht feststeht.
 
-alter table public.season_phases alter column ends_on drop not null;
+alter table formpeak.season_phases alter column ends_on drop not null;
 
-alter table public.season_phases
+alter table formpeak.season_phases
   -- Erholungswochen zu Beginn (vom Nutzer gewählt).
   add column recovery_weeks smallint not null default 0 check (recovery_weeks between 0 and 2),
   -- Rahmen während der Pause (ersetzt den Saison-Rahmen aus profiles, solange die Pause läuft).
@@ -17,5 +17,5 @@ alter table public.season_phases
 
 -- Wissenschaftliche Grundlage einer vorgeschlagenen Einheit (Schlüssel aus einer festen Liste
 -- geprüfter Quellen, siehe src/features/plan/basis.ts).
-alter table public.sessions
+alter table formpeak.sessions
   add column basis text[] not null default '{}';

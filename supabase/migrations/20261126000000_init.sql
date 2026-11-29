@@ -1,14 +1,19 @@
 -- FormPeak – initiales Schema (Phase 1, Vorbereitung Phase 2/3).
 -- Tabellen, Row Level Security und Hilfsfunktionen. Siehe SPEC.md › Datenmodell.
 --
+-- Alles liegt im Schema `formpeak`: Die Datenbank ist ein gemeinsames Supabase-Projekt mit
+-- NinAI, dessen Tabellen in `public` liegen. Siehe README › Gemeinsames Supabase-Projekt.
+--
 -- Grundsatz: Jede Tabelle mit Nutzerdaten hat user_id und RLS nur für den Besitzer.
 -- Der Admin sieht Profile und Einladungen, aber keine Gesundheitsdaten anderer Nutzer.
+
+create schema if not exists formpeak;
 
 -- ---------------------------------------------------------------------------
 -- Profile, Rollen, Einladungen, Einwilligung
 -- ---------------------------------------------------------------------------
 
-create table public.profiles (
+create table formpeak.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   display_name text not null default '',
   role text not null default 'user' check (role in ('user', 'admin')),
@@ -27,7 +32,7 @@ create table public.profiles (
 
 -- Prüft, ob der angemeldete Nutzer Admin ist. SECURITY DEFINER, damit die Abfrage
 -- nicht selbst an der RLS von profiles hängen bleibt.
-create function public.is_admin()
+create function formpeak.is_admin()
 returns boolean
 language sql
 stable
@@ -35,64 +40,91 @@ security definer
 set search_path = ''
 as $$
   select exists (
-    select 1 from public.profiles
+    select 1 from formpeak.profiles
     where id = (select auth.uid()) and role = 'admin'
   );
 $$;
 
--- Rolle nur aus app_metadata (serverseitig gesetzt). Alles außer 'admin' ist 'user'.
-create function public.role_from_app_metadata(meta jsonb)
+-- FormPeak teilt sich das Supabase-Projekt mit NinAI und damit auch die Nutzerliste
+-- (auth.users). Ein Konto gehört zu FormPeak, wenn app_metadata.apps 'formpeak' enthält.
+-- Nur dann gibt es ein Profil – und ohne Profil kommt niemand in die App (getCurrentUser).
+create function formpeak.has_app(meta jsonb)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(meta -> 'apps', '[]'::jsonb) ? 'formpeak';
+$$;
+
+-- Rolle nur aus app_metadata.formpeak_role (serverseitig gesetzt). Alles außer 'admin' ist 'user'.
+-- Eigener Schlüssel, weil app_metadata.role zu NinAI gehört.
+create function formpeak.role_from_app_metadata(meta jsonb)
 returns text
 language sql
 immutable
 set search_path = ''
 as $$
-  select case when meta ->> 'role' = 'admin' then 'admin' else 'user' end;
+  select case when meta ->> 'formpeak_role' = 'admin' then 'admin' else 'user' end;
 $$;
 
-create function public.handle_new_user()
+create function formpeak.handle_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, display_name, role)
+  if not formpeak.has_app(new.raw_app_meta_data) then
+    return new;
+  end if;
+  insert into formpeak.profiles (id, display_name, role)
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'name', split_part(new.email, '@', 1)),
-    public.role_from_app_metadata(new.raw_app_meta_data)
-  );
+    formpeak.role_from_app_metadata(new.raw_app_meta_data)
+  )
+  on conflict (id) do nothing;
   return new;
 end;
 $$;
 
-create function public.handle_user_role_change()
+-- Supabase Auth schreibt app_metadata erst nach dem INSERT (per UPDATE). Deshalb legt auch
+-- dieser Trigger das Profil an, sobald 'formpeak' in apps steht (z. B. bei einem bestehenden
+-- NinAI-Konto, das FormPeak dazubekommt), und überträgt Rollenänderungen.
+create function formpeak.handle_user_role_change()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
-  update public.profiles
-     set role = public.role_from_app_metadata(new.raw_app_meta_data)
-   where id = new.id;
+  if formpeak.has_app(new.raw_app_meta_data) then
+    insert into formpeak.profiles (id, display_name, role)
+    values (
+      new.id,
+      coalesce(new.raw_user_meta_data ->> 'name', split_part(new.email, '@', 1)),
+      formpeak.role_from_app_metadata(new.raw_app_meta_data)
+    )
+    on conflict (id) do update set role = excluded.role;
+  end if;
   return new;
 end;
 $$;
 
-create trigger on_auth_user_created
+-- Eindeutige Namen: NinAI hat eigene Trigger auf auth.users.
+create trigger formpeak_on_auth_user_created
   after insert on auth.users
-  for each row execute function public.handle_new_user();
+  for each row execute function formpeak.handle_new_user();
 
-create trigger on_auth_user_role_changed
+create trigger formpeak_on_auth_user_changed
   after update of raw_app_meta_data on auth.users
   for each row
   when (old.raw_app_meta_data is distinct from new.raw_app_meta_data)
-  execute function public.handle_user_role_change();
+  execute function formpeak.handle_user_role_change();
 
 -- Rolle darf aus dem Client nicht geändert werden.
-create function public.protect_profile_role()
+create function formpeak.protect_profile_role()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -107,75 +139,75 @@ end;
 $$;
 
 create trigger profiles_protect_role
-  before update on public.profiles
-  for each row execute function public.protect_profile_role();
+  before update on formpeak.profiles
+  for each row execute function formpeak.protect_profile_role();
 
-create table public.invitations (
+create table formpeak.invitations (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
   email text,
   note text not null default '',
-  created_by uuid references public.profiles (id) on delete set null,
+  created_by uuid references formpeak.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default now() + interval '14 days',
-  redeemed_by uuid references public.profiles (id) on delete set null,
+  redeemed_by uuid references formpeak.profiles (id) on delete set null,
   redeemed_at timestamptz
 );
 
 -- Einwilligung zur Verarbeitung von Gesundheitsdaten (Art. 9 DSGVO).
-create table public.consents (
+create table formpeak.consents (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   kind text not null default 'health_data' check (kind in ('health_data')),
   version text not null,
   granted_at timestamptz not null default now(),
   revoked_at timestamptz
 );
-create index consents_user_idx on public.consents (user_id, kind);
+create index consents_user_idx on formpeak.consents (user_id, kind);
 
 -- Vorbereitung Trainer-Modus (Phase 3) – vorerst ungenutzt, keine Policies außer Admin.
-create table public.teams (
+create table formpeak.teams (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  created_by uuid references public.profiles (id) on delete set null,
+  created_by uuid references formpeak.profiles (id) on delete set null,
   created_at timestamptz not null default now()
 );
 
-create table public.team_members (
-  team_id uuid not null references public.teams (id) on delete cascade,
-  user_id uuid not null references public.profiles (id) on delete cascade,
+create table formpeak.team_members (
+  team_id uuid not null references formpeak.teams (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   role text not null default 'player' check (role in ('player', 'coach')),
   joined_at timestamptz not null default now(),
   primary key (team_id, user_id)
 );
 
-create table public.push_subscriptions (
+create table formpeak.push_subscriptions (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   endpoint text not null unique,
   p256dh text not null,
   auth text not null,
   created_at timestamptz not null default now()
 );
-create index push_subscriptions_user_idx on public.push_subscriptions (user_id);
+create index push_subscriptions_user_idx on formpeak.push_subscriptions (user_id);
 
 -- ---------------------------------------------------------------------------
 -- Kalender: Saisonphasen, Serien, Einheiten
 -- ---------------------------------------------------------------------------
 
-create table public.season_phases (
+create table formpeak.season_phases (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   kind text not null check (kind in ('preseason', 'season', 'break')),
   starts_on date not null,
   ends_on date not null,
   check (ends_on >= starts_on)
 );
-create index season_phases_user_idx on public.season_phases (user_id, starts_on);
+create index season_phases_user_idx on formpeak.season_phases (user_id, starts_on);
 
-create table public.fixture_series (
+create table formpeak.fixture_series (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   kind text not null check (kind in ('training', 'match')),
   title text not null default '',
   weekdays smallint[] not null check (
@@ -192,11 +224,11 @@ create table public.fixture_series (
   created_at timestamptz not null default now(),
   check (valid_until is null or valid_until >= valid_from)
 );
-create index fixture_series_user_idx on public.fixture_series (user_id);
+create index fixture_series_user_idx on formpeak.fixture_series (user_id);
 
-create table public.sessions (
+create table formpeak.sessions (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   date date not null,
   start_time time,
   type text not null check (
@@ -204,7 +236,7 @@ create table public.sessions (
   ),
   status text not null default 'planned' check (status in ('planned', 'done', 'cancelled')),
   -- Gesetzt bei Fußballterminen aus einer Serie; Einzeltermine (Pokal, Turnier) ohne Serie.
-  series_id uuid references public.fixture_series (id) on delete set null,
+  series_id uuid references formpeak.fixture_series (id) on delete set null,
   -- Ursprüngliches Serien-Datum, wenn ein Termin verschoben wurde (verhindert Doppelung).
   series_date date,
   is_fixture boolean not null default false,
@@ -228,15 +260,15 @@ create table public.sessions (
   check (gym_focus is null or type = 'gym'),
   check (is_fixture = (type in ('training', 'match')))
 );
-create index sessions_user_date_idx on public.sessions (user_id, date);
+create index sessions_user_date_idx on formpeak.sessions (user_id, date);
 
 -- ---------------------------------------------------------------------------
 -- Check-ins und Schmerz
 -- ---------------------------------------------------------------------------
 
-create table public.checkins (
+create table formpeak.checkins (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   date date not null,
   kind text not null check (kind in ('morning', 'evening')),
   -- Morgen
@@ -270,9 +302,9 @@ create table public.checkins (
   )
 );
 
-create table public.pain_entries (
+create table formpeak.pain_entries (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   date date not null,
   checkin_id uuid,
   session_id uuid,
@@ -286,20 +318,20 @@ create table public.pain_entries (
   kind text not null default 'unclear' check (kind in ('muscle', 'joint', 'tendon', 'unclear')),
   swollen boolean not null default false,
   created_at timestamptz not null default now(),
-  foreign key (checkin_id, user_id) references public.checkins (id, user_id) on delete cascade,
-  foreign key (session_id, user_id) references public.sessions (id, user_id) on delete cascade,
+  foreign key (checkin_id, user_id) references formpeak.checkins (id, user_id) on delete cascade,
+  foreign key (session_id, user_id) references formpeak.sessions (id, user_id) on delete cascade,
   check ((checkin_id is null) <> (session_id is null))
 );
-create index pain_entries_user_date_idx on public.pain_entries (user_id, date);
+create index pain_entries_user_date_idx on formpeak.pain_entries (user_id, date);
 
 -- ---------------------------------------------------------------------------
 -- Gym-Log
 -- ---------------------------------------------------------------------------
 
-create table public.exercises (
+create table formpeak.exercises (
   id uuid primary key default gen_random_uuid(),
   -- null = globale Bibliothek, sonst eigene Übung des Nutzers
-  user_id uuid references public.profiles (id) on delete cascade,
+  user_id uuid references formpeak.profiles (id) on delete cascade,
   name text not null,
   muscle_group text not null check (muscle_group in (
     'legs', 'posterior_chain', 'adductors', 'calves', 'core', 'chest', 'back', 'shoulders', 'arms', 'full_body'
@@ -310,14 +342,14 @@ create table public.exercises (
   lower_body boolean not null default false,
   created_at timestamptz not null default now()
 );
-create unique index exercises_global_name_idx on public.exercises (lower(name)) where user_id is null;
-create unique index exercises_user_name_idx on public.exercises (user_id, lower(name)) where user_id is not null;
+create unique index exercises_global_name_idx on formpeak.exercises (lower(name)) where user_id is null;
+create unique index exercises_user_name_idx on formpeak.exercises (user_id, lower(name)) where user_id is not null;
 
-create table public.session_exercises (
+create table formpeak.session_exercises (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   session_id uuid not null,
-  exercise_id uuid not null references public.exercises (id) on delete restrict,
+  exercise_id uuid not null references formpeak.exercises (id) on delete restrict,
   position smallint not null check (position >= 0),
   -- Vorschlag (Progression / später KI)
   target_weight_kg numeric(5, 1),
@@ -325,13 +357,13 @@ create table public.session_exercises (
   target_sets smallint,
   note text,
   unique (id, user_id),
-  foreign key (session_id, user_id) references public.sessions (id, user_id) on delete cascade
+  foreign key (session_id, user_id) references formpeak.sessions (id, user_id) on delete cascade
 );
-create index session_exercises_session_idx on public.session_exercises (session_id, position);
+create index session_exercises_session_idx on formpeak.session_exercises (session_id, position);
 
-create table public.exercise_sets (
+create table formpeak.exercise_sets (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   session_exercise_id uuid not null,
   position smallint not null check (position >= 0),
   -- kg in 0,5er-Schritten; bei Körpergewicht 0 oder Zusatzgewicht
@@ -341,16 +373,16 @@ create table public.exercise_sets (
   set_type text not null default 'working' check (set_type in ('warmup', 'working')),
   created_at timestamptz not null default now(),
   foreign key (session_exercise_id, user_id)
-    references public.session_exercises (id, user_id) on delete cascade
+    references formpeak.session_exercises (id, user_id) on delete cascade
 );
-create index exercise_sets_parent_idx on public.exercise_sets (session_exercise_id, position);
+create index exercise_sets_parent_idx on formpeak.exercise_sets (session_exercise_id, position);
 
 -- ---------------------------------------------------------------------------
 -- Berechnete Kennzahlen, Ziele, KI (Phase 2)
 -- ---------------------------------------------------------------------------
 
-create table public.daily_metrics (
-  user_id uuid not null references public.profiles (id) on delete cascade,
+create table formpeak.daily_metrics (
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   date date not null,
   day_load integer not null default 0,
   acute_load integer not null default 0,
@@ -366,9 +398,9 @@ create table public.daily_metrics (
   primary key (user_id, date)
 );
 
-create table public.goals (
+create table formpeak.goals (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   type text not null check (type in ('endurance', 'speed', 'strength', 'prevention', 'comeback')),
   test_name text,
   baseline_value numeric,
@@ -381,19 +413,19 @@ create table public.goals (
   unique (id, user_id)
 );
 
-create table public.goal_tests (
+create table formpeak.goal_tests (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   goal_id uuid not null,
   date date not null,
   value numeric not null,
   note text,
-  foreign key (goal_id, user_id) references public.goals (id, user_id) on delete cascade
+  foreign key (goal_id, user_id) references formpeak.goals (id, user_id) on delete cascade
 );
 
-create table public.ai_plans (
+create table formpeak.ai_plans (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  user_id uuid not null references formpeak.profiles (id) on delete cascade,
   kind text not null check (kind in ('week', 'day', 'tips', 'month')),
   for_date date not null,
   prompt_version text not null,
@@ -403,13 +435,13 @@ create table public.ai_plans (
   validation jsonb,
   created_at timestamptz not null default now()
 );
-create index ai_plans_user_idx on public.ai_plans (user_id, for_date desc);
+create index ai_plans_user_idx on formpeak.ai_plans (user_id, for_date desc);
 
 -- ---------------------------------------------------------------------------
 -- updated_at
 -- ---------------------------------------------------------------------------
 
-create function public.touch_updated_at()
+create function formpeak.touch_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -420,58 +452,58 @@ begin
 end;
 $$;
 
-create trigger sessions_touch before update on public.sessions
-  for each row execute function public.touch_updated_at();
-create trigger checkins_touch before update on public.checkins
-  for each row execute function public.touch_updated_at();
+create trigger sessions_touch before update on formpeak.sessions
+  for each row execute function formpeak.touch_updated_at();
+create trigger checkins_touch before update on formpeak.checkins
+  for each row execute function formpeak.touch_updated_at();
 
 -- ---------------------------------------------------------------------------
 -- Row Level Security
 -- ---------------------------------------------------------------------------
 
-alter table public.profiles enable row level security;
-alter table public.invitations enable row level security;
-alter table public.consents enable row level security;
-alter table public.teams enable row level security;
-alter table public.team_members enable row level security;
-alter table public.push_subscriptions enable row level security;
-alter table public.season_phases enable row level security;
-alter table public.fixture_series enable row level security;
-alter table public.sessions enable row level security;
-alter table public.checkins enable row level security;
-alter table public.pain_entries enable row level security;
-alter table public.exercises enable row level security;
-alter table public.session_exercises enable row level security;
-alter table public.exercise_sets enable row level security;
-alter table public.daily_metrics enable row level security;
-alter table public.goals enable row level security;
-alter table public.goal_tests enable row level security;
-alter table public.ai_plans enable row level security;
+alter table formpeak.profiles enable row level security;
+alter table formpeak.invitations enable row level security;
+alter table formpeak.consents enable row level security;
+alter table formpeak.teams enable row level security;
+alter table formpeak.team_members enable row level security;
+alter table formpeak.push_subscriptions enable row level security;
+alter table formpeak.season_phases enable row level security;
+alter table formpeak.fixture_series enable row level security;
+alter table formpeak.sessions enable row level security;
+alter table formpeak.checkins enable row level security;
+alter table formpeak.pain_entries enable row level security;
+alter table formpeak.exercises enable row level security;
+alter table formpeak.session_exercises enable row level security;
+alter table formpeak.exercise_sets enable row level security;
+alter table formpeak.daily_metrics enable row level security;
+alter table formpeak.goals enable row level security;
+alter table formpeak.goal_tests enable row level security;
+alter table formpeak.ai_plans enable row level security;
 
 -- Profile: eigenes Profil lesen/ändern; Admin liest alle Profile (keine Gesundheitsdaten).
-create policy profiles_select on public.profiles for select to authenticated
-  using (id = (select auth.uid()) or (select public.is_admin()));
-create policy profiles_update on public.profiles for update to authenticated
+create policy profiles_select on formpeak.profiles for select to authenticated
+  using (id = (select auth.uid()) or (select formpeak.is_admin()));
+create policy profiles_update on formpeak.profiles for update to authenticated
   using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 -- Einladungen: nur Admin. Eingelöst wird serverseitig mit dem Secret Key.
-create policy invitations_admin on public.invitations for all to authenticated
-  using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy invitations_admin on formpeak.invitations for all to authenticated
+  using ((select formpeak.is_admin())) with check ((select formpeak.is_admin()));
 
 -- Teams: vorerst nur Admin (Trainer-Modus folgt in Phase 3).
-create policy teams_admin on public.teams for all to authenticated
-  using ((select public.is_admin())) with check ((select public.is_admin()));
-create policy team_members_admin on public.team_members for all to authenticated
-  using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy teams_admin on formpeak.teams for all to authenticated
+  using ((select formpeak.is_admin())) with check ((select formpeak.is_admin()));
+create policy team_members_admin on formpeak.team_members for all to authenticated
+  using ((select formpeak.is_admin())) with check ((select formpeak.is_admin()));
 
 -- Übungen: globale Bibliothek für alle lesbar, eigene Übungen nur für den Besitzer.
-create policy exercises_select on public.exercises for select to authenticated
+create policy exercises_select on formpeak.exercises for select to authenticated
   using (user_id is null or user_id = (select auth.uid()));
-create policy exercises_insert on public.exercises for insert to authenticated
+create policy exercises_insert on formpeak.exercises for insert to authenticated
   with check (user_id = (select auth.uid()));
-create policy exercises_update on public.exercises for update to authenticated
+create policy exercises_update on formpeak.exercises for update to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
-create policy exercises_delete on public.exercises for delete to authenticated
+create policy exercises_delete on formpeak.exercises for delete to authenticated
   using (user_id = (select auth.uid()));
 
 -- Alle übrigen Nutzertabellen: nur der Besitzer, ohne Admin-Ausnahme.
@@ -485,7 +517,7 @@ begin
     'goals', 'goal_tests', 'ai_plans'
   ] loop
     execute format(
-      'create policy %1$s_owner on public.%1$s for all to authenticated
+      'create policy %1$s_owner on formpeak.%1$s for all to authenticated
          using (user_id = (select auth.uid()))
          with check (user_id = (select auth.uid()))',
       t
@@ -499,20 +531,20 @@ $$;
 -- Welche Zeilen jemand sieht, regelt RLS.
 -- ---------------------------------------------------------------------------
 
-grant usage on schema public to anon, authenticated, service_role;
-grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage on schema formpeak to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema formpeak to authenticated;
 -- Profile werden per Trigger angelegt und nie aus dem Client gelöscht (Konto löschen läuft serverseitig).
-revoke insert, delete on public.profiles from authenticated;
+revoke insert, delete on formpeak.profiles from authenticated;
 -- ai_plans schreibt nur der Server mit dem Secret Key.
-revoke insert, update, delete on public.ai_plans from authenticated;
-grant all on all tables in schema public to service_role;
-grant execute on function public.is_admin() to authenticated;
+revoke insert, update, delete on formpeak.ai_plans from authenticated;
+grant all on all tables in schema formpeak to service_role;
+grant execute on function formpeak.is_admin() to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Startbibliothek: Übungen (global)
 -- ---------------------------------------------------------------------------
 
-insert into public.exercises (name, muscle_group, equipment, lower_body) values
+insert into formpeak.exercises (name, muscle_group, equipment, lower_body) values
   -- Beine
   ('Kniebeuge (Back Squat)', 'legs', 'barbell', true),
   ('Frontkniebeuge', 'legs', 'barbell', true),
